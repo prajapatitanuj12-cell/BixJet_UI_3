@@ -1,0 +1,4738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BixJet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;background:#f8fafc;color:#0f172a;font-family:'Inter','Poppins',sans-serif}
+button,input,select,textarea{font:inherit}
+img{max-width:100%;display:block}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#f1f5f9}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:999px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.fade-up{animation:fadeUp .28s ease forwards}
+.spin{animation:spin .75s linear infinite}
+.float-anim{animation:float 3s ease-in-out infinite}
+.skeleton{background:linear-gradient(90deg,#e2e8f0 25%,#f8fafc 50%,#e2e8f0 75%);background-size:200% 100%;animation:shimmer 1.8s ease-in-out infinite;border-radius:10px}
+.login-bg{background:linear-gradient(135deg,#eff6ff 0%,#f5f3ff 50%,#fdf4ff 100%);background-size:400% 400%;animation:gradientShift 10s ease infinite}
+.btn-primary{background:#2563eb;color:#fff;border:none;border-radius:10px;font-weight:600;cursor:pointer;transition:all .18s}
+.btn-primary:hover{background:#1d4ed8;box-shadow:0 10px 24px rgba(37,99,235,.22);transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.65;cursor:not-allowed;transform:none}
+.btn-secondary{background:#fff;color:#334155;border:1px solid #e2e8f0;border-radius:10px;font-weight:500;cursor:pointer;transition:all .18s}
+.btn-secondary:hover{border-color:#2563eb;color:#2563eb;background:#eff6ff}
+.btn-ghost{background:transparent;color:#64748b;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;transition:all .15s}
+.btn-ghost:hover{border-color:#2563eb;color:#2563eb;background:#eff6ff}
+.input-field,.select-field,.textarea-field{width:100%;padding:11px 14px;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;color:#0f172a;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s;font-family:inherit}
+.input-field:focus,.select-field:focus,.textarea-field:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.input-field::placeholder,.textarea-field::placeholder{color:#94a3b8}
+.textarea-field{resize:vertical;line-height:1.6;min-height:110px}
+.panel-card{border-radius:16px;background:#fff;border:1px solid #e2e8f0;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.settings-card,.stat-card{border-radius:16px;background:#fff;border:1px solid #e2e8f0;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.history-item{border-radius:14px;background:#fff;border:1px solid #e2e8f0;padding:14px;transition:all .15s;box-shadow:0 1px 4px rgba(0,0,0,.04);cursor:pointer}
+.history-item:hover{box-shadow:0 8px 20px rgba(15,23,42,.07)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600}
+.hero-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid #e2e8f0;font-size:12px;color:#475569;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.page-head{background:linear-gradient(135deg,#ffffff 0%,#eff6ff 100%);border:1px solid #e2e8f0;border-radius:18px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.kpi-value{font-family:'Sora',sans-serif;font-weight:800;letter-spacing:-.03em}
+.sidebar{background:#fff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;transition:width .25s ease;overflow:hidden;position:sticky;top:0;height:100dvh;flex-shrink:0}
+.sidebar.open{width:224px}.sidebar.closed{width:62px}
+.nav-item{display:flex;align-items:center;border-radius:9px;font-size:14px;font-weight:500;color:#64748b;cursor:pointer;transition:all .15s;border:none;background:none;width:100%;text-align:left;white-space:nowrap;overflow:hidden}
+.nav-item:hover{background:#f1f5f9;color:#0f172a}.nav-item.active{background:#eff6ff;color:#2563eb;font-weight:600}
+.sidebar.open .nav-item{padding:9px 12px;gap:11px}.sidebar.closed .nav-item{padding:9px;justify-content:center}
+.sidebar.closed .nav-label{display:none}.sidebar.open .sidebar-logo-text{display:block}.sidebar.closed .sidebar-logo-text{display:none}
+.sidebar.open .sidebar-logo-wrap{padding:18px 16px;gap:10px}.sidebar.closed .sidebar-logo-wrap{padding:14px 0;justify-content:center}
+.sidebar-logo-wrap{display:flex;align-items:center;border-bottom:1px solid #f1f5f9;cursor:pointer}.sidebar.open .sidebar-footer{padding:12px 14px}.sidebar.closed .sidebar-footer{padding:10px 6px}
+.sidebar.open .user-info{display:flex}.sidebar.closed .user-info{display:none}.sidebar.open .footer-btn{width:100%}.sidebar.closed .footer-btn{width:auto;padding:7px 8px;justify-content:center}
+.upload-zone{border:2px dashed #bfdbfe;border-radius:14px;background:#eff6ff;padding:32px 20px;text-align:center;transition:all .2s;cursor:pointer}.upload-zone:hover,.upload-zone.dragover{border-color:#2563eb;background:#dbeafe}
+.error-box{padding:11px 15px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;color:#dc2626;font-size:13.5px;display:flex;align-items:flex-start;gap:8px}
+.step-pill{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;border:1px solid #bfdbfe;background:#eff6ff;color:#2563eb;font-size:12px;font-weight:700}
+.type-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:12px;background:#fff;cursor:pointer;transition:all .16s}
+.type-card:hover{border-color:#2563eb;background:#eff6ff}.type-card.active{border-color:#2563eb;background:#eff6ff;box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.account-row{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff}
+.preview-shell{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:14px;box-shadow:0 10px 24px rgba(15,23,42,.06)}
+.preview-social-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.preview-dot{width:8px;height:8px;border-radius:50%}
+.table-lite{width:100%;border-collapse:collapse}.table-lite td{padding:11px 0;border-bottom:1px solid #eef2f7;font-size:13px}.table-lite td:last-child{text-align:right;font-weight:600;color:#0f172a}
+.metric-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #eef2f7}
+.progress{height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden}.progress > span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2563eb,#60a5fa)}
+@media (max-width:980px){.grid-2{grid-template-columns:1fr !important}.grid-3{grid-template-columns:1fr !important}.grid-4{grid-template-columns:1fr 1fr !important}.login-grid{grid-template-columns:1fr !important}.login-left{display:none !important}}
+@media (max-width:640px){.grid-4{grid-template-columns:1fr !important}.mobile-stack{flex-direction:column !important;align-items:stretch !important}}
+</style>
+<style>
+.fade-up { width: 100% !important; box-sizing: border-box; }
+main { box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var BIXJET_LOGO = "data:image/jpeg;base64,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";
+const {
+  useState,
+  useEffect,
+  useMemo,
+  useRef
+} = React;
+const ACCOUNTS = {
+  instagram: [{
+    id: 'ig1',
+    name: '@bixjet.studio',
+    type: 'Business',
+    followers: '12.4k'
+  }, {
+    id: 'ig2',
+    name: '@tanuj.designs',
+    type: 'Creator',
+    followers: '8.1k'
+  }],
+  linkedin: [{
+    id: 'li1',
+    name: 'Tanuj Prajapati',
+    type: 'Personal',
+    followers: '4.6k'
+  }, {
+    id: 'li2',
+    name: 'BixJet Studio',
+    type: 'Company',
+    followers: '2.2k'
+  }],
+  twitter: [{
+    id: 'x1',
+    name: '@bixjethq',
+    type: 'Brand',
+    followers: '3.8k'
+  }, {
+    id: 'x2',
+    name: '@tanujprajapati',
+    type: 'Personal',
+    followers: '1.4k'
+  }],
+  facebook: [{
+    id: 'fb1',
+    name: 'BixJet Official',
+    type: 'Page',
+    followers: '5.9k'
+  }, {
+    id: 'fb2',
+    name: 'Tanuj Creative Lab',
+    type: 'Page',
+    followers: '2.1k'
+  }]
+};
+const PLATFORMS = [{
+  id: 'instagram',
+  label: 'Instagram',
+  iconUrl: 'https://cdn.simpleicons.org/instagram/e1306c',
+  gradient: 'linear-gradient(135deg,#833ab4 0%,#fd1d1d 50%,#fcb045 100%)'
+}, {
+  id: 'linkedin',
+  label: 'LinkedIn',
+  iconUrl: 'https://cdn.simpleicons.org/linkedin/0077b5',
+  gradient: 'linear-gradient(135deg,#0077b5 0%,#00a0dc 100%)'
+}, {
+  id: 'twitter',
+  label: 'Twitter/X',
+  iconUrl: 'https://cdn.simpleicons.org/x/000000',
+  gradient: 'linear-gradient(135deg,#111827 0%,#1f2937 100%)'
+}, {
+  id: 'facebook',
+  label: 'Facebook',
+  iconUrl: 'https://cdn.simpleicons.org/facebook/1877f2',
+  gradient: 'linear-gradient(135deg,#1877f2 0%,#4267b2 100%)'
+}];
+const POST_TYPES = [{
+  id: 'static',
+  label: 'Static Image',
+  icon: 'image'
+}, {
+  id: 'carousel',
+  label: 'Carousel',
+  icon: 'layers'
+}, {
+  id: 'video',
+  label: 'Video',
+  icon: 'video'
+}, {
+  id: 'document',
+  label: 'Document',
+  icon: 'file'
+}, {
+  id: 'poll',
+  label: 'Poll',
+  icon: 'poll'
+}];
+const TIME_PERIODS = ['7 Days', '14 Days', '30 Days'];
+const DEMO_POSTS = [{
+  id: 'p1',
+  platform: 'instagram',
+  postType: 'carousel',
+  caption: 'Excited to announce our brand new feature — BixJet now supports multi-platform scheduling from a single dashboard. No more switching tabs.',
+  hashtags: ['productlaunch', 'saas', 'bixjet', 'socialmedia'],
+  status: 'published',
+  date: '2026-04-14T09:30:00',
+  reach: 12400,
+  engagement: '8.2%',
+  thumbnail: null
+}, {
+  id: 'p2',
+  platform: 'linkedin',
+  postType: 'document',
+  caption: 'Here is a behind-the-scenes look at how we built our AI caption engine — the decisions, trade-offs, and what we learned along the way.',
+  hashtags: ['buildinpublic', 'startup', 'ai'],
+  status: 'scheduled',
+  date: '2026-04-17T10:00:00',
+  scheduledFor: 'Apr 17 · 10:00 AM',
+  thumbnail: null
+}, {
+  id: 'p3',
+  platform: 'twitter',
+  postType: 'static',
+  caption: 'Quick tip: always include one niche hashtag, one mid-range, and one broad hashtag per post. Coverage matters more than volume.',
+  hashtags: ['growthhack', 'twitter', 'socialtip'],
+  status: 'published',
+  date: '2026-04-13T14:15:00',
+  reach: 3800,
+  engagement: '4.1%',
+  thumbnail: null
+}, {
+  id: 'p4',
+  platform: 'facebook',
+  postType: 'video',
+  caption: 'Watch how our team spent a Friday afternoon stress-testing the new scheduler feature — spoiler: it survived.',
+  hashtags: ['video', 'teamwork', 'saas'],
+  status: 'draft',
+  date: '2026-04-12T11:00:00',
+  thumbnail: null
+}, {
+  id: 'p5',
+  platform: 'instagram',
+  postType: 'poll',
+  caption: 'We are building something new. Which platform do you spend the most time on for content creation?',
+  hashtags: ['poll', 'contentcreators', 'instagram'],
+  status: 'failed',
+  date: '2026-04-11T16:45:00',
+  failReason: 'Account disconnected — reconnect in Settings.',
+  thumbnail: null
+}, {
+  id: 'p6',
+  platform: 'linkedin',
+  postType: 'carousel',
+  caption: '5 things I wish I knew before launching a SaaS product. Thread-style carousel breaking down each lesson with real examples.',
+  hashtags: ['saas', 'entrepreneurship', 'linkedin', 'lessons'],
+  status: 'published',
+  date: '2026-04-10T08:00:00',
+  reach: 21600,
+  engagement: '9.4%',
+  thumbnail: null
+}, {
+  id: 'p7',
+  platform: 'twitter',
+  postType: 'static',
+  caption: 'Shipped a big update today — the dashboard now shows per-platform reach comparison so you stop guessing which platform is working.',
+  hashtags: ['buildinpublic', 'update', 'bixjet'],
+  status: 'failed',
+  date: '2026-04-09T13:20:00',
+  failReason: 'Image format not supported — use JPG or PNG.',
+  thumbnail: null
+}, {
+  id: 'p8',
+  platform: 'facebook',
+  postType: 'document',
+  caption: 'A full breakdown of our content strategy for April — what we posted, when, and how each piece performed across platforms.',
+  hashtags: ['contentmarketing', 'strategy', 'facebook'],
+  status: 'scheduled',
+  date: '2026-04-18T15:30:00',
+  scheduledFor: 'Apr 18 · 3:30 PM',
+  thumbnail: null
+}];
+const STATUS_OPTIONS = [{
+  id: 'all',
+  label: 'All posts'
+}, {
+  id: 'published',
+  label: 'Published'
+}, {
+  id: 'scheduled',
+  label: 'Scheduled'
+}, {
+  id: 'draft',
+  label: 'Draft'
+}, {
+  id: 'failed',
+  label: 'Failed'
+}];
+const SORT_OPTIONS = [{
+  id: 'newest',
+  label: 'Newest first'
+}, {
+  id: 'oldest',
+  label: 'Oldest first'
+}, {
+  id: 'reach',
+  label: 'Highest reach'
+}];
+const STATUS_STYLE = {
+  published: {
+    bg: '#ecfdf5',
+    color: '#15803d',
+    label: 'Published'
+  },
+  scheduled: {
+    bg: '#eff6ff',
+    color: '#2563eb',
+    label: 'Scheduled'
+  },
+  draft: {
+    bg: '#f1f5f9',
+    color: '#64748b',
+    label: 'Draft'
+  },
+  failed: {
+    bg: '#fef2f2',
+    color: '#dc2626',
+    label: 'Failed'
+  }
+};
+const TONES_PILLS = [{
+  id: 'professional',
+  label: 'Professional'
+}, {
+  id: 'casual',
+  label: 'Casual'
+}, {
+  id: 'bold',
+  label: 'Bold'
+}, {
+  id: 'witty',
+  label: 'Witty'
+}];
+const QUICK_STARTS = [{
+  label: 'Product launch',
+  text: 'Announce our new product launch with excitement and key benefits highlighted.'
+}, {
+  label: 'Behind the scenes',
+  text: 'Share a behind-the-scenes look at how our team builds the product.'
+}, {
+  label: 'Tip of the day',
+  text: 'Share a practical tip that our audience can apply immediately.'
+}];
+const PLATFORM_LIMITS = {
+  instagram: 2200,
+  linkedin: 3000,
+  twitter: 280,
+  facebook: 63206
+};
+const POST_SCORE_META = [{
+  key: 'hook',
+  label: 'Hook strength',
+  meaning: 'How compelling your opening line is — strong hooks stop the scroll and boost reach.',
+  tip: 'Start with a bold claim, question, or surprising stat to capture attention in the first line.'
+}, {
+  key: 'caption',
+  label: 'Caption depth',
+  meaning: 'Whether your caption gives enough context and a clear call-to-action without being too long.',
+  tip: 'Add a direct question at the end to invite comments — this signals engagement to the algorithm.'
+}, {
+  key: 'hashtag',
+  label: 'Hashtag spread',
+  meaning: 'Coverage across niche, mid-range, and broad hashtags to maximise discoverability.',
+  tip: 'Mix one niche tag, one mid-range, and one broad hashtag per post for best coverage.'
+}];
+const scoreFromResult = result => {
+  if (!result) return {
+    hook: 72,
+    caption: 58,
+    hashtag: 70
+  };
+  const capLen = (result.caption || '').length;
+  const tagCount = (result.hashtags || []).length;
+  const hook = capLen > 40 ? 84 : capLen > 20 ? 70 : 52;
+  const cap = capLen > 120 ? 80 : capLen > 60 ? 62 : 45;
+  const htag = tagCount >= 5 ? 78 : tagCount >= 3 ? 64 : 48;
+  return {
+    hook,
+    caption: cap,
+    hashtag: htag
+  };
+};
+const ratingFromFill = f => f >= 80 ? {
+  label: 'Strong',
+  color: '#15803d',
+  bg: '#ecfdf5'
+} : f >= 65 ? {
+  label: 'Good',
+  color: '#2563eb',
+  bg: '#eff6ff'
+} : f >= 50 ? {
+  label: 'Average',
+  color: '#c2410c',
+  bg: '#fff7ed'
+} : {
+  label: 'Weak',
+  color: '#b91c1c',
+  bg: '#fef2f2'
+};
+const NAV_ITEMS = [{
+  id: 'dashboard',
+  label: 'Social Dashboard',
+  icon: 'dashboard'
+}, {
+  id: 'generate',
+  label: 'Generate Post',
+  icon: 'bolt'
+}, {
+  id: 'posts',
+  label: 'Posts',
+  icon: 'layers'
+}, {
+  id: 'upload',
+  label: 'Upload Assets',
+  icon: 'upload'
+}, {
+  id: 'settings',
+  label: 'Settings',
+  icon: 'settings'
+}];
+const Icon = ({
+  name,
+  size = 18,
+  stroke = 'currentColor',
+  fill = 'none',
+  style = {}
+}) => {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill,
+    stroke,
+    strokeWidth: '2',
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    style
+  };
+  const icons = {
+    bolt: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("polygon", {
+      points: "13 2 3 14 12 14 11 22 21 10 12 10 13 2"
+    })),
+    dashboard: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("rect", {
+      x: "3",
+      y: "3",
+      width: "7",
+      height: "7"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "14",
+      y: "3",
+      width: "7",
+      height: "7"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "3",
+      y: "14",
+      width: "7",
+      height: "7"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "14",
+      y: "14",
+      width: "7",
+      height: "7"
+    })),
+    upload: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("path", {
+      d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+    }), /*#__PURE__*/React.createElement("polyline", {
+      points: "17 8 12 3 7 8"
+    }), /*#__PURE__*/React.createElement("line", {
+      x1: "12",
+      y1: "3",
+      x2: "12",
+      y2: "15"
+    })),
+    settings: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("circle", {
+      cx: "12",
+      cy: "12",
+      r: "3"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+    })),
+    logout: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("path", {
+      d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+    }), /*#__PURE__*/React.createElement("polyline", {
+      points: "16 17 21 12 16 7"
+    }), /*#__PURE__*/React.createElement("line", {
+      x1: "21",
+      y1: "12",
+      x2: "9",
+      y2: "12"
+    })),
+    image: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("rect", {
+      x: "3",
+      y: "3",
+      width: "18",
+      height: "18",
+      rx: "2"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "8.5",
+      cy: "8.5",
+      r: "1.5"
+    }), /*#__PURE__*/React.createElement("polyline", {
+      points: "21 15 16 10 5 21"
+    })),
+    layers: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("polygon", {
+      points: "12 2 22 8 12 14 2 8 12 2"
+    }), /*#__PURE__*/React.createElement("polyline", {
+      points: "2 17 12 22 22 17"
+    }), /*#__PURE__*/React.createElement("polyline", {
+      points: "2 12 12 17 22 12"
+    })),
+    video: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("polygon", {
+      points: "23 7 16 12 23 17 23 7"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "1",
+      y: "5",
+      width: "15",
+      height: "14",
+      rx: "2"
+    })),
+    file: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("path", {
+      d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+    }), /*#__PURE__*/React.createElement("polyline", {
+      points: "14 2 14 8 20 8"
+    })),
+    poll: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("line", {
+      x1: "18",
+      y1: "20",
+      x2: "18",
+      y2: "10"
+    }), /*#__PURE__*/React.createElement("line", {
+      x1: "12",
+      y1: "20",
+      x2: "12",
+      y2: "4"
+    }), /*#__PURE__*/React.createElement("line", {
+      x1: "6",
+      y1: "20",
+      x2: "6",
+      y2: "14"
+    })),
+    cal: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("rect", {
+      x: "3",
+      y: "4",
+      width: "18",
+      height: "18",
+      rx: "2"
+    }), /*#__PURE__*/React.createElement("line", {
+      x1: "16",
+      y1: "2",
+      x2: "16",
+      y2: "6"
+    }), /*#__PURE__*/React.createElement("line", {
+      x1: "8",
+      y1: "2",
+      x2: "8",
+      y2: "6"
+    }), /*#__PURE__*/React.createElement("line", {
+      x1: "3",
+      y1: "10",
+      x2: "21",
+      y2: "10"
+    })),
+    clock: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("circle", {
+      cx: "12",
+      cy: "12",
+      r: "10"
+    }), /*#__PURE__*/React.createElement("polyline", {
+      points: "12 6 12 12 16 14"
+    })),
+    send: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("line", {
+      x1: "22",
+      y1: "2",
+      x2: "11",
+      y2: "13"
+    }), /*#__PURE__*/React.createElement("polygon", {
+      points: "22 2 15 22 11 13 2 9 22 2"
+    })),
+    copy: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("rect", {
+      x: "9",
+      y: "9",
+      width: "13",
+      height: "13",
+      rx: "2"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+    })),
+    check: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("polyline", {
+      points: "20 6 9 17 4 12"
+    })),
+    chevronRight: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("polyline", {
+      points: "9 18 15 12 9 6"
+    })),
+    chevronLeft: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("polyline", {
+      points: "15 18 9 12 15 6"
+    })),
+    plus: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("line", {
+      x1: "12",
+      y1: "5",
+      x2: "12",
+      y2: "19"
+    }), /*#__PURE__*/React.createElement("line", {
+      x1: "5",
+      y1: "12",
+      x2: "19",
+      y2: "12"
+    })),
+    stars: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("path", {
+      d: "M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14z"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M5 14l.9 2.1L8 17l-2.1.9L5 20l-.9-2.1L2 17l2.1-.9L5 14z"
+    })),
+    trend: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("polyline", {
+      points: "23 6 13.5 15.5 8.5 10.5 1 18"
+    }), /*#__PURE__*/React.createElement("polyline", {
+      points: "17 6 23 6 23 12"
+    })),
+    eye: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("path", {
+      d: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "12",
+      cy: "12",
+      r: "3"
+    })),
+    users: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("path", {
+      d: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "9",
+      cy: "7",
+      r: "4"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M23 21v-2a4 4 0 0 0-3-3.87"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M16 3.13a4 4 0 0 1 0 7.75"
+    })),
+    bar: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("line", {
+      x1: "18",
+      y1: "20",
+      x2: "18",
+      y2: "10"
+    }), /*#__PURE__*/React.createElement("line", {
+      x1: "12",
+      y1: "20",
+      x2: "12",
+      y2: "4"
+    }), /*#__PURE__*/React.createElement("line", {
+      x1: "6",
+      y1: "20",
+      x2: "6",
+      y2: "14"
+    })),
+    hash: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("line", {
+      x1: "4",
+      y1: "9",
+      x2: "20",
+      y2: "9"
+    }), /*#__PURE__*/React.createElement("line", {
+      x1: "4",
+      y1: "15",
+      x2: "20",
+      y2: "15"
+    }), /*#__PURE__*/React.createElement("line", {
+      x1: "10",
+      y1: "3",
+      x2: "8",
+      y2: "21"
+    }), /*#__PURE__*/React.createElement("line", {
+      x1: "16",
+      y1: "3",
+      x2: "14",
+      y2: "21"
+    })),
+    spark: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("path", {
+      d: "M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2L12 2z"
+    })),
+    alert: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("circle", {
+      cx: "12",
+      cy: "12",
+      r: "10"
+    }), /*#__PURE__*/React.createElement("line", {
+      x1: "12",
+      y1: "8",
+      x2: "12",
+      y2: "12"
+    }), /*#__PURE__*/React.createElement("line", {
+      x1: "12",
+      y1: "16",
+      x2: "12.01",
+      y2: "16"
+    })),
+    folder: /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("path", {
+      d: "M3 7h5l2 2h11v8a2 2 0 0 1-2 2H3z"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M3 7V5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2"
+    }))
+  };
+  return icons[name] || icons.spark;
+};
+const DEMO_USERS = [{
+  email: 'demo@bixjet.com',
+  password: 'demo1234',
+  name: 'Demo User',
+  avatar: 'DU'
+}, {
+  email: 'tanuj@bixjet.com',
+  password: 'tanuj123',
+  name: 'Tanuj Prajapati',
+  avatar: 'TP'
+}];
+const TONES = [{
+  id: 'professional',
+  label: 'Professional'
+}, {
+  id: 'casual',
+  label: 'Casual'
+}, {
+  id: 'witty',
+  label: 'Witty'
+}, {
+  id: 'inspirational',
+  label: 'Inspirational'
+}];
+const Logo = ({
+  size = 32
+}) => /*#__PURE__*/React.createElement("img", {
+  src: BIXJET_LOGO,
+  width: size,
+  height: size,
+  style: { borderRadius: '10px', objectFit: 'cover', display: 'block' }
+});
+const CopyBtn = ({
+  text,
+  label = 'Copy'
+}) => {
+  const [copied, setCopied] = useState(false);
+  return /*#__PURE__*/React.createElement("button", {
+    className: "btn-ghost",
+    style: {
+      fontSize: '12px',
+      padding: '6px 11px',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '5px'
+    },
+    onClick: () => {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1400);
+    }
+  }, copied ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(Icon, {
+    name: "check",
+    size: 13
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: '#16a34a'
+    }
+  }, "Copied")) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(Icon, {
+    name: "copy",
+    size: 13
+  }), label));
+};
+const HashtagChip = ({
+  tag
+}) => {
+  const [copied, setCopied] = useState(false);
+  return /*#__PURE__*/React.createElement("span", {
+    onClick: () => {
+      navigator.clipboard?.writeText('#' + tag.replace(/^#/, '')).catch(() => {});
+      setCopied(true);
+      setTimeout(() => setCopied(false), 900);
+    },
+    style: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '5px',
+      padding: '5px 11px',
+      background: '#eff6ff',
+      border: '1px solid #bfdbfe',
+      borderRadius: '999px',
+      fontSize: '12px',
+      color: '#1d4ed8',
+      cursor: 'pointer',
+      fontWeight: 500
+    }
+  }, copied ? /*#__PURE__*/React.createElement(Icon, {
+    name: "check",
+    size: 12
+  }) : /*#__PURE__*/React.createElement(Icon, {
+    name: "hash",
+    size: 12
+  }), " ", tag.replace(/^#/, ''));
+};
+const PostVisual = ({
+  result,
+  platform,
+  uploadedAsset,
+  postType,
+  id = 'post-card-export'
+}) => {
+  const p = PLATFORMS.find(x => x.id === platform);
+  const mediaArea = uploadedAsset && uploadedAsset.type?.startsWith('image/') ? /*#__PURE__*/React.createElement("img", {
+    src: uploadedAsset.url,
+    alt: uploadedAsset.name,
+    style: {
+      width: '100%',
+      height: '100%',
+      objectFit: 'cover'
+    }
+  }) : /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: '100%',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'flex-end',
+      padding: '22px',
+      background: p?.gradient || 'linear-gradient(135deg,#2563eb,#7c3aed)'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: '16px',
+      right: '18px',
+      opacity: .16,
+      color: '#fff'
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: postType === 'carousel' ? 'layers' : postType === 'video' ? 'video' : postType === 'document' ? 'file' : postType === 'poll' ? 'poll' : 'image',
+    size: 74,
+    stroke: "white"
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      zIndex: 1
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 800,
+      fontSize: 'clamp(1rem,3vw,1.45rem)',
+      color: '#fff',
+      lineHeight: 1.15,
+      marginBottom: '6px',
+      textShadow: '0 2px 12px rgba(0,0,0,.35)'
+    }
+  }, result?.headline || 'Your post headline'), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      color: 'rgba(255,255,255,.82)',
+      lineHeight: 1.45,
+      maxWidth: '85%'
+    }
+  }, result?.imagePrompt || 'Generated visual prompt will appear here.')));
+  return /*#__PURE__*/React.createElement("div", {
+    id: id,
+    style: {
+      background: '#fff',
+      borderRadius: '16px',
+      overflow: 'hidden',
+      border: '1px solid #e2e8f0'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: '12px 14px',
+      borderBottom: '1px solid #eef2f7'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '10px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: '34px',
+      height: '34px',
+      borderRadius: '50%',
+      background: '#e2e8f0',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("img", {
+    src: p?.iconUrl,
+    alt: p?.label,
+    width: "16",
+    height: "16"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '13px',
+      fontWeight: 600,
+      color: '#0f172a'
+    }
+  }, p?.label, " Preview"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '11px',
+      color: '#64748b'
+    }
+  }, POST_TYPES.find(t => t.id === postType)?.label || 'Static Image'))), /*#__PURE__*/React.createElement("span", {
+    className: "badge",
+    style: {
+      background: '#eff6ff',
+      color: '#1d4ed8'
+    }
+  }, p?.label)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      aspectRatio: '1.1/1',
+      background: '#f8fafc',
+      overflow: 'hidden'
+    }
+  }, mediaArea), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '14px'
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '14px',
+      color: '#0f172a',
+      lineHeight: 1.65,
+      marginBottom: '12px'
+    }
+  }, result?.caption || 'Your generated caption will appear here after you create a post.'), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      gap: '6px'
+    }
+  }, (result?.hashtags || ['socialmedia', 'marketing', 'bixjet']).map((tag, i) => /*#__PURE__*/React.createElement(HashtagChip, {
+    key: i,
+    tag: tag
+  })))));
+};
+const TYPE_GRAD = {
+  instagram: 'linear-gradient(135deg,#833ab4 0%,#fd1d1d 50%,#fcb045 100%)',
+  linkedin: 'linear-gradient(135deg,#0077b5 0%,#00a0dc 100%)',
+  twitter: 'linear-gradient(135deg,#111827 0%,#374151 100%)',
+  facebook: 'linear-gradient(135deg,#1877f2 0%,#4267b2 100%)'
+};
+const MediaUploader = ({
+  form,
+  setForm
+}) => {
+  const [dragging, setDragging] = useState(false);
+  const fileRef = useRef();
+  const handleFile = file => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setForm(prev => ({
+      ...prev,
+      uploadedFile: {
+        name: file.name,
+        type: file.type,
+        size: (file.size / 1024).toFixed(1) + ' KB',
+        url
+      }
+    }));
+  };
+  if (form.uploadedFile) {
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'relative',
+        border: '1.5px solid #bfdbfe',
+        borderRadius: '12px',
+        overflow: 'hidden',
+        background: '#eff6ff'
+      }
+    }, form.uploadedFile.type?.startsWith('image/') ? /*#__PURE__*/React.createElement("img", {
+      src: form.uploadedFile.url,
+      alt: form.uploadedFile.name,
+      style: {
+        width: '100%',
+        maxHeight: '200px',
+        objectFit: 'cover',
+        display: 'block'
+      }
+    }) : /*#__PURE__*/React.createElement("div", {
+      style: {
+        padding: '20px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '12px'
+      }
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "upload",
+      size: 30,
+      stroke: "#2563eb"
+    }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
+      style: {
+        fontSize: '13px',
+        fontWeight: 600
+      }
+    }, form.uploadedFile.name), /*#__PURE__*/React.createElement("p", {
+      style: {
+        fontSize: '11px',
+        color: '#64748b'
+      }
+    }, form.uploadedFile.size))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        padding: '8px 12px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        borderTop: '1px solid #bfdbfe',
+        background: '#dbeafe'
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '12px',
+        color: '#1d4ed8'
+      }
+    }, form.uploadedFile.name, " \xB7 ", form.uploadedFile.size), /*#__PURE__*/React.createElement("button", {
+      style: {
+        fontSize: '12px',
+        padding: '3px 10px',
+        color: '#dc2626',
+        border: '1px solid #fecaca',
+        background: '#fef2f2',
+        borderRadius: '6px',
+        cursor: 'pointer'
+      },
+      onClick: () => setForm(prev => ({
+        ...prev,
+        uploadedFile: null
+      }))
+    }, "Remove")));
+  }
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '20px',
+      border: '2px dashed ' + (dragging ? '#2563eb' : '#e2e8f0'),
+      borderRadius: '12px',
+      textAlign: 'center',
+      cursor: 'pointer',
+      background: dragging ? '#eff6ff' : '#fafafa',
+      transition: 'all .15s'
+    },
+    onDrop: e => {
+      e.preventDefault();
+      setDragging(false);
+      handleFile(e.dataTransfer.files[0]);
+    },
+    onDragOver: e => {
+      e.preventDefault();
+      setDragging(true);
+    },
+    onDragLeave: () => setDragging(false),
+    onClick: () => fileRef.current?.click()
+  }, /*#__PURE__*/React.createElement("input", {
+    ref: fileRef,
+    type: "file",
+    accept: "image/*,video/*,.pdf",
+    style: {
+      display: 'none'
+    },
+    onChange: e => handleFile(e.target.files[0])
+  }), /*#__PURE__*/React.createElement(Icon, {
+    name: "upload",
+    size: 26,
+    stroke: "#2563eb"
+  }), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '13px',
+      fontWeight: 600,
+      color: '#0f172a',
+      margin: '6px 0 2px'
+    }
+  }, "Drag & drop or click to upload"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      color: '#64748b'
+    }
+  }, "PNG, JPG, MP4, PDF supported"));
+};
+const PostQualityScores = ({
+  result
+}) => {
+  const [infoHover, setInfoHover] = useState(null);
+  const [tipHover, setTipHover] = useState(null);
+  const scores = scoreFromResult(result);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: '16px',
+      borderTop: '1px solid #f1f5f9',
+      paddingTop: '14px'
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 700,
+      color: '#64748b',
+      textTransform: 'uppercase',
+      letterSpacing: '.06em',
+      marginBottom: '10px'
+    }
+  }, "Post quality"), POST_SCORE_META.map((m, i) => {
+    const fill = scores[m.key];
+    const rating = ratingFromFill(fill);
+    const showTip = fill < 80;
+    return /*#__PURE__*/React.createElement("div", {
+      key: m.key,
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px',
+        marginBottom: i < 2 ? '10px' : '0'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: '108px',
+        flexShrink: 0,
+        display: 'flex',
+        alignItems: 'center',
+        gap: '4px'
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '12px',
+        fontWeight: 600,
+        color: '#475569'
+      }
+    }, m.label), /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'relative',
+        cursor: 'pointer',
+        flexShrink: 0
+      },
+      onMouseEnter: () => setInfoHover(i),
+      onMouseLeave: () => setInfoHover(null)
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "alert",
+      size: 11,
+      stroke: "#cbd5e1"
+    }), infoHover === i && /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: '16px',
+        top: '-4px',
+        background: '#0f172a',
+        color: '#fff',
+        borderRadius: '8px',
+        padding: '8px 10px',
+        fontSize: '11px',
+        lineHeight: 1.5,
+        width: '180px',
+        zIndex: 200,
+        boxShadow: '0 8px 24px rgba(0,0,0,.2)'
+      }
+    }, m.meaning))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        height: '6px',
+        background: '#e2e8f0',
+        borderRadius: '999px',
+        overflow: 'hidden'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        height: '100%',
+        width: fill + '%',
+        borderRadius: '999px',
+        background: fill < 50 ? '#ef4444' : fill < 65 ? '#f97316' : fill < 80 ? '#3b82f6' : 'linear-gradient(90deg,#2563eb,#60a5fa)',
+        transition: 'width .4s ease'
+      }
+    })), /*#__PURE__*/React.createElement("span", {
+      style: {
+        flexShrink: 0,
+        fontSize: '11px',
+        fontWeight: 700,
+        padding: '2px 8px',
+        borderRadius: '999px',
+        background: rating.bg,
+        color: rating.color,
+        minWidth: '52px',
+        textAlign: 'center'
+      }
+    }, rating.label), showTip ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'relative',
+        cursor: 'pointer',
+        flexShrink: 0
+      },
+      onMouseEnter: () => setTipHover(i),
+      onMouseLeave: () => setTipHover(null)
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '13px',
+        opacity: .65
+      }
+    }, "\uD83D\uDCA1"), tipHover === i && /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        right: 0,
+        bottom: '120%',
+        background: '#1e3a5f',
+        color: '#e0f2fe',
+        borderRadius: '9px',
+        padding: '8px 10px',
+        fontSize: '11px',
+        lineHeight: 1.55,
+        width: '195px',
+        zIndex: 200,
+        boxShadow: '0 8px 24px rgba(0,0,0,.22)'
+      }
+    }, m.tip)) : /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: '16px',
+        flexShrink: 0
+      }
+    }));
+  }));
+};
+const LoginPage = ({
+  onLogin
+}) => {
+  const [mode, setMode] = useState('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [showPass, setShowPass] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const submit = () => {
+    setError('');
+    if (mode === 'signup' && (!name.trim() || !email.trim() || !password.trim())) {
+      setError('Please fill name, email, and password.');
+      return;
+    }
+    if (mode === 'login' && (!email.trim() || !password.trim())) {
+      setError('Please enter both email and password.');
+      return;
+    }
+    setLoading(true);
+    setTimeout(() => {
+      if (mode === 'signup') {
+        onLogin({
+          email: email.trim().toLowerCase(),
+          password,
+          name: name.trim() || 'New User',
+          avatar: (name.trim() || 'NU').split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase()
+        });
+        return;
+      }
+      const user = DEMO_USERS.find(u => u.email === email.trim().toLowerCase() && u.password === password);
+      if (user) {
+        onLogin(user);
+      } else {
+        setError('Invalid credentials. Try demo@bixjet.com / demo1234');
+        setLoading(false);
+      }
+    }, 700);
+  };
+  const googleLogin = () => onLogin({
+    email: 'google@bixjet.com',
+    password: '',
+    name: 'Google User',
+    avatar: 'GU'
+  });
+  const onKey = e => e.key === 'Enter' && submit();
+  return /*#__PURE__*/React.createElement("div", {
+    className: "login-bg",
+    style: {
+      minHeight: '100dvh',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: '24px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "login-grid",
+    style: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr',
+      maxWidth: '100%',
+      width: '100%',
+      background: '#fff',
+      borderRadius: '24px',
+      overflow: 'hidden',
+      boxShadow: '0 24px 80px rgba(37,99,235,.12)'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "login-left",
+    style: {
+      background: 'linear-gradient(145deg,#2563eb 0%,#7c3aed 100%)',
+      padding: '48px 40px',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'space-between',
+      minHeight: '600px'
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '10px',
+      marginBottom: '44px'
+    }
+  }, /*#__PURE__*/React.createElement(Logo, {
+    size: 38
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 700,
+      fontSize: '22px',
+      color: '#fff'
+    }
+  }, "BixJet")), /*#__PURE__*/React.createElement("h1", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 800,
+      fontSize: '30px',
+      color: '#fff',
+      lineHeight: 1.2,
+      marginBottom: '14px'
+    }
+  }, "Manage, create, and schedule social posts."), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'rgba(255,255,255,.78)',
+      fontSize: '15px',
+      lineHeight: 1.65
+    }
+  }, "A clean social workflow for generating content, previewing media, and planning publishing.")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 600,
+      color: 'rgba(255,255,255,.55)',
+      textTransform: 'uppercase',
+      letterSpacing: '.08em',
+      marginBottom: '12px'
+    }
+  }, "Works with"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: '12px'
+    }
+  }, PLATFORMS.map((p, i) => /*#__PURE__*/React.createElement("div", {
+    key: p.id,
+    className: "float-anim",
+    style: {
+      animationDelay: `${i * .35}s`,
+      width: '44px',
+      height: '44px',
+      background: 'rgba(255,255,255,.15)',
+      backdropFilter: 'blur(8px)',
+      borderRadius: '12px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      border: '1px solid rgba(255,255,255,.2)'
+    }
+  }, /*#__PURE__*/React.createElement("img", {
+    src: p.iconUrl,
+    alt: p.label,
+    width: "22",
+    height: "22",
+    style: {
+      filter: 'brightness(0) invert(1)'
+    }
+  })))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '48px 40px',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: '8px',
+      marginBottom: '22px'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: mode === 'login' ? 'btn-primary' : 'btn-secondary',
+    style: {
+      padding: '8px 14px',
+      fontSize: '13px'
+    },
+    onClick: () => setMode('login')
+  }, "Login"), /*#__PURE__*/React.createElement("button", {
+    className: mode === 'signup' ? 'btn-primary' : 'btn-secondary',
+    style: {
+      padding: '8px 14px',
+      fontSize: '13px'
+    },
+    onClick: () => setMode('signup')
+  }, "Create account")), /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 700,
+      fontSize: '24px',
+      color: '#0f172a',
+      marginBottom: '5px'
+    }
+  }, mode === 'login' ? 'Welcome back' : 'Create your account'), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '14px',
+      color: '#64748b',
+      marginBottom: '20px'
+    }
+  }, mode === 'login' ? 'Sign in to your BixJet account' : 'Get started in under a minute'), error && /*#__PURE__*/React.createElement("div", {
+    className: "error-box",
+    style: {
+      marginBottom: '14px'
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "alert",
+    size: 15
+  }), error), mode === 'signup' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: '12px'
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: '13px',
+      fontWeight: 600,
+      color: '#374151',
+      display: 'block',
+      marginBottom: '5px'
+    }
+  }, "Full name"), /*#__PURE__*/React.createElement("input", {
+    className: "input-field",
+    value: name,
+    onChange: e => setName(e.target.value),
+    onKeyDown: onKey,
+    placeholder: "Your name"
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: '12px'
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: '13px',
+      fontWeight: 600,
+      color: '#374151',
+      display: 'block',
+      marginBottom: '5px'
+    }
+  }, "Email address"), /*#__PURE__*/React.createElement("input", {
+    className: "input-field",
+    type: "email",
+    value: email,
+    onChange: e => setEmail(e.target.value),
+    onKeyDown: onKey,
+    placeholder: "you@example.com"
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: '10px'
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: '13px',
+      fontWeight: 600,
+      color: '#374151',
+      display: 'block',
+      marginBottom: '5px'
+    }
+  }, "Password"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative'
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    className: "input-field",
+    type: showPass ? 'text' : 'password',
+    value: password,
+    onChange: e => setPassword(e.target.value),
+    onKeyDown: onKey,
+    placeholder: "Enter your password",
+    style: {
+      paddingRight: '44px'
+    }
+  }), /*#__PURE__*/React.createElement("button", {
+    style: {
+      position: 'absolute',
+      right: '12px',
+      top: '50%',
+      transform: 'translateY(-50%)',
+      background: 'none',
+      border: 'none',
+      cursor: 'pointer',
+      color: '#94a3b8'
+    },
+    onClick: () => setShowPass(!showPass)
+  }, showPass ? 'Hide' : 'Show'))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      marginBottom: '16px'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: '12px',
+      color: '#64748b',
+      cursor: 'pointer'
+    }
+  }, "Forgot password?"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: '12px',
+      color: '#2563eb',
+      cursor: 'pointer',
+      fontWeight: 500
+    },
+    onClick: () => setMode(mode === 'login' ? 'signup' : 'login')
+  }, mode === 'login' ? 'Need an account?' : 'Already have one?')), /*#__PURE__*/React.createElement("button", {
+    className: "btn-primary",
+    style: {
+      width: '100%',
+      padding: '13px',
+      fontSize: '15px',
+      marginBottom: '16px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '8px'
+    },
+    onClick: submit,
+    disabled: loading
+  }, loading ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(Icon, {
+    name: "spark",
+    size: 15,
+    className: "spin"
+  }), " ", mode === 'login' ? 'Signing in…' : 'Creating…') : mode === 'login' ? 'Sign In →' : 'Create Account →'), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      marginBottom: '16px'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1,
+      height: '1px',
+      background: '#e2e8f0'
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: '12px',
+      color: '#94a3b8',
+      padding: '0 12px'
+    }
+  }, "or continue with"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1,
+      height: '1px',
+      background: '#e2e8f0'
+    }
+  })), /*#__PURE__*/React.createElement("button", {
+    onClick: googleLogin,
+    style: {
+      width: '100%',
+      padding: '12px 14px',
+      background: '#fff',
+      border: '1.5px solid #e2e8f0',
+      borderRadius: '10px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '10px',
+      cursor: 'pointer',
+      fontSize: '14px',
+      fontWeight: 500,
+      transition: 'all .18s',
+      marginBottom: '20px'
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    width: "18",
+    height: "18",
+    viewBox: "0 0 24 24"
+  }, /*#__PURE__*/React.createElement("path", {
+    fill: "#4285F4",
+    d: "M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+  }), /*#__PURE__*/React.createElement("path", {
+    fill: "#34A853",
+    d: "M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+  }), /*#__PURE__*/React.createElement("path", {
+    fill: "#FBBC05",
+    d: "M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
+  }), /*#__PURE__*/React.createElement("path", {
+    fill: "#EA4335",
+    d: "M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+  })), "Continue with Google"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: '#f8fafc',
+      border: '1px solid #e2e8f0',
+      borderRadius: '10px',
+      padding: '11px 14px'
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 600,
+      color: '#64748b',
+      marginBottom: '4px'
+    }
+  }, "Demo credentials"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      color: '#64748b'
+    }
+  }, "Email: ", /*#__PURE__*/React.createElement("strong", {
+    style: {
+      color: '#0f172a'
+    }
+  }, "demo@bixjet.com"), " \xA0 Password: ", /*#__PURE__*/React.createElement("strong", {
+    style: {
+      color: '#0f172a'
+    }
+  }, "demo1234"))))));
+};
+const SocialDashboardPage = ({
+  history,
+  dashboardPlatform,
+  setDashboardPlatform,
+  dashboardRange,
+  setDashboardRange
+}) => {
+  const [selectedBarDay, setSelectedBarDay] = useState(null);
+  const [hoveredBar, setHoveredBar] = useState(null);
+  const periodDays = dashboardRange === '7 Days' ? 7 : dashboardRange === '14 Days' ? 14 : 30;
+  const platformData = {
+    instagram: {
+      reach: 34200,
+      prevReach: 28100,
+      eng: '8.9%',
+      engLabel: 'Above industry avg ↑',
+      color: '#e1306c',
+      posts: 6,
+      scheduled: 3
+    },
+    linkedin: {
+      reach: 21600,
+      prevReach: 19400,
+      eng: '6.8%',
+      engLabel: 'Above industry avg ↑',
+      color: '#0077b5',
+      posts: 4,
+      scheduled: 2
+    },
+    twitter: {
+      reach: 14800,
+      prevReach: 16200,
+      eng: '4.1%',
+      engLabel: 'Below industry avg ↓',
+      color: '#111827',
+      posts: 5,
+      scheduled: 1
+    },
+    facebook: {
+      reach: 15500,
+      prevReach: 13800,
+      eng: '5.6%',
+      engLabel: 'Near industry avg →',
+      color: '#1877f2',
+      posts: 3,
+      scheduled: 2
+    }
+  };
+  const allReach = dashboardRange === '7 Days' ? 28400 : dashboardRange === '14 Days' ? 49600 : 86100;
+  const allPrevReach = dashboardRange === '7 Days' ? 23900 : dashboardRange === '14 Days' ? 43100 : 74800;
+  const isAll = dashboardPlatform === 'all';
+  const pd = isAll ? null : platformData[dashboardPlatform];
+  const reach = isAll ? allReach : pd.reach;
+  const prevReach = isAll ? allPrevReach : pd.prevReach;
+  const reachPct = ((reach - prevReach) / prevReach * 100).toFixed(1);
+  const reachUp = reach >= prevReach;
+  const engagement = isAll ? '7.4%' : pd.eng;
+  const engLabel = isAll ? 'Above industry avg ↑' : pd.engLabel;
+  const bestTime = dashboardPlatform === 'linkedin' ? '8:00 AM – 10:00 AM' : dashboardPlatform === 'instagram' ? '9:00 AM – 11:00 AM' : dashboardPlatform === 'twitter' ? '10:00 AM – 1:00 PM' : dashboardPlatform === 'facebook' ? '1:00 PM – 4:00 PM' : '9:00 AM – 12:00 PM';
+  const livePosts = isAll ? Object.values(platformData).reduce((a, p) => a + p.posts, 0) : pd.posts;
+  const scheduledPosts = isAll ? Object.values(platformData).reduce((a, p) => a + p.scheduled, 0) : pd.scheduled;
+  const barCount = periodDays;
+  const bars = Array.from({
+    length: barCount
+  }, (_, i) => 48 + Math.round(Math.sin(i * 0.7 + 1) * 18 + i * (42 / barCount)));
+  const today = new Date();
+  const dayLabels = Array.from({
+    length: barCount
+  }, (_, i) => {
+    const d = new Date(today);
+    d.setDate(today.getDate() - barCount + 1 + i);
+    return {
+      abbr: d.toLocaleDateString('en-GB', {
+        weekday: 'short'
+      }),
+      num: d.getDate(),
+      full: d.toLocaleDateString('en-GB', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'short'
+      })
+    };
+  });
+  const demoPosts = [{
+    platform: 'instagram',
+    postType: 'carousel',
+    result: {
+      headline: 'Feature Launch',
+      caption: 'A launch post with strong visual direction.'
+    },
+    reach: 4200,
+    scheduleMode: 'now'
+  }, {
+    platform: 'linkedin',
+    postType: 'document',
+    result: {
+      headline: 'Industry Insight',
+      caption: 'Professional insight crafted for founders.'
+    },
+    reach: 3100,
+    scheduleMode: 'schedule'
+  }, {
+    platform: 'facebook',
+    postType: 'video',
+    result: {
+      headline: 'Community Update',
+      caption: 'Community update designed for visibility.'
+    },
+    reach: 1800,
+    scheduleMode: 'now'
+  }];
+  const dayPosts = i => {
+    const pool = history.length ? history : demoPosts;
+    return pool.filter((_, j) => j % barCount === i % pool.length);
+  };
+  const nextAction = useMemo(() => {
+    if (reachUp && parseFloat(reachPct) > 8) return `Reach is up ${reachPct}% — schedule a post tomorrow between ${bestTime} to capitalise on momentum.`;
+    if (!reachUp) return `Reach dipped ${Math.abs(reachPct)}% — try posting a carousel or video today to recover engagement.`;
+    if (parseFloat(engagement) > 7) return `Engagement is strong at ${engagement} — repurpose your top post as a new format this week.`;
+    return `Consistent performance — post during your best window (${bestTime}) for maximum reach.`;
+  }, [reachPct, reachUp, engagement, bestTime]);
+  const CHART_H = 220;
+  const BAR_MAX_H = 160;
+  const Y_TICKS = [0, 25, 50, 75, 100];
+  const maxReach = Math.max(...Object.values(platformData).map(x => x.reach));
+  return /*#__PURE__*/React.createElement("div", {
+    className: "fade-up"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "page-head",
+    style: {
+      marginBottom: '18px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "mobile-stack",
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: '14px',
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 800,
+      fontSize: '26px',
+      marginBottom: '4px'
+    }
+  }, "Social Dashboard"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '13px',
+      color: '#64748b'
+    }
+  }, "Track reach, engagement, and best posting windows.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: '10px',
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("select", {
+    className: "select-field",
+    value: dashboardPlatform,
+    onChange: e => setDashboardPlatform(e.target.value),
+    style: {
+      minWidth: '170px'
+    }
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "all"
+  }, "All Platforms"), PLATFORMS.map(p => /*#__PURE__*/React.createElement("option", {
+    key: p.id,
+    value: p.id
+  }, p.label))), /*#__PURE__*/React.createElement("select", {
+    className: "select-field",
+    value: dashboardRange,
+    onChange: e => setDashboardRange(e.target.value),
+    style: {
+      minWidth: '130px'
+    }
+  }, TIME_PERIODS.map(x => /*#__PURE__*/React.createElement("option", {
+    key: x
+  }, x)))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: 'linear-gradient(135deg,#eff6ff 0%,#f5f3ff 100%)',
+      border: '1.5px solid #bfdbfe',
+      borderRadius: '14px',
+      padding: '14px 18px',
+      marginBottom: '18px',
+      display: 'flex',
+      alignItems: 'flex-start',
+      gap: '12px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: '36px',
+      height: '36px',
+      borderRadius: '10px',
+      background: '#2563eb',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "spark",
+    size: 18,
+    stroke: "white"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 700,
+      color: '#2563eb',
+      textTransform: 'uppercase',
+      letterSpacing: '.06em',
+      marginBottom: '3px'
+    }
+  }, "Your next best action"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '14px',
+      color: '#1e3a5f',
+      fontWeight: 500,
+      lineHeight: 1.55
+    }
+  }, nextAction))), /*#__PURE__*/React.createElement("div", {
+    className: "grid-4",
+    style: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(4,1fr)',
+      gap: '14px',
+      marginBottom: '18px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "stat-card"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'start',
+      marginBottom: '10px'
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      color: '#64748b'
+    }
+  }, "Estimated reach"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: '34px',
+      height: '34px',
+      borderRadius: '10px',
+      background: '#eff6ff',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "eye",
+    size: 16,
+    stroke: "#2563eb"
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "kpi-value",
+    style: {
+      fontSize: '25px',
+      color: '#0f172a',
+      marginBottom: '6px'
+    }
+  }, reach.toLocaleString()), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 600,
+      color: reachUp ? '#16a34a' : '#dc2626',
+      background: reachUp ? '#ecfdf5' : '#fef2f2',
+      padding: '2px 8px',
+      borderRadius: '999px'
+    }
+  }, reachUp ? '↑' : '↓', " ", Math.abs(reachPct), "% vs prev period")), /*#__PURE__*/React.createElement("div", {
+    className: "stat-card"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'start',
+      marginBottom: '10px'
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      color: '#64748b'
+    }
+  }, "Engagement rate"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: '34px',
+      height: '34px',
+      borderRadius: '10px',
+      background: '#eff6ff',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "trend",
+    size: 16,
+    stroke: "#2563eb"
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "kpi-value",
+    style: {
+      fontSize: '25px',
+      color: '#0f172a',
+      marginBottom: '6px'
+    }
+  }, engagement), /*#__PURE__*/React.createElement("span", {
+    className: "badge",
+    style: {
+      background: engLabel.includes('Above') ? '#ecfdf5' : engLabel.includes('Below') ? '#fef2f2' : '#fff7ed',
+      color: engLabel.includes('Above') ? '#15803d' : engLabel.includes('Below') ? '#b91c1c' : '#c2410c'
+    }
+  }, engLabel)), /*#__PURE__*/React.createElement("div", {
+    className: "stat-card"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'start',
+      marginBottom: '10px'
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      color: '#64748b'
+    }
+  }, "Live posts"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: '34px',
+      height: '34px',
+      borderRadius: '10px',
+      background: '#ecfdf5',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "send",
+    size: 16,
+    stroke: "#16a34a"
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "kpi-value",
+    style: {
+      fontSize: '25px',
+      color: '#0f172a',
+      marginBottom: '6px'
+    }
+  }, livePosts), /*#__PURE__*/React.createElement("span", {
+    className: "badge",
+    style: {
+      background: '#ecfdf5',
+      color: '#15803d'
+    }
+  }, "Published in ", dashboardRange.toLowerCase())), /*#__PURE__*/React.createElement("div", {
+    className: "stat-card"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'start',
+      marginBottom: '10px'
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      color: '#64748b'
+    }
+  }, "Scheduled posts"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: '34px',
+      height: '34px',
+      borderRadius: '10px',
+      background: '#fff7ed',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "cal",
+    size: 16,
+    stroke: "#c2410c"
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "kpi-value",
+    style: {
+      fontSize: '25px',
+      color: '#0f172a',
+      marginBottom: '6px'
+    }
+  }, scheduledPosts), /*#__PURE__*/React.createElement("span", {
+    className: "badge",
+    style: {
+      background: '#fff7ed',
+      color: '#c2410c'
+    }
+  }, "Queued to publish"))), /*#__PURE__*/React.createElement("div", {
+    className: "grid-2",
+    style: {
+      display: 'grid',
+      gridTemplateColumns: '1.2fr .8fr',
+      gap: '18px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "panel-card"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '10px',
+      marginBottom: '16px'
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 700,
+      fontSize: '18px',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '8px'
+    }
+  }, "Post activity", /*#__PURE__*/React.createElement("span", {
+    className: "badge",
+    style: {
+      background: '#ecfdf5',
+      color: '#15803d',
+      fontSize: '11px',
+      fontWeight: 600
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "trend",
+    size: 11
+  }), " Rising")), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      color: '#64748b'
+    }
+  }, "Click a bar to see that day's posts"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: '0',
+      position: 'relative'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: '32px',
+      flexShrink: 0,
+      position: 'relative',
+      height: CHART_H + 'px'
+    }
+  }, Y_TICKS.map(tick => /*#__PURE__*/React.createElement("span", {
+    key: tick,
+    style: {
+      position: 'absolute',
+      right: '4px',
+      bottom: tick / 100 * BAR_MAX_H + 'px',
+      fontSize: '10px',
+      color: '#cbd5e1',
+      lineHeight: 1,
+      transform: 'translateY(50%)'
+    }
+  }, tick))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      position: 'relative',
+      height: CHART_H + 'px'
+    }
+  }, Y_TICKS.filter(t => t > 0).map(tick => /*#__PURE__*/React.createElement("div", {
+    key: tick,
+    style: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: tick / 100 * BAR_MAX_H + 'px',
+      height: '1px',
+      background: '#f1f5f9',
+      zIndex: 0
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'flex-end',
+      gap: barCount > 14 ? '3px' : '6px',
+      height: BAR_MAX_H + 'px',
+      position: 'absolute',
+      bottom: '28px',
+      left: 0,
+      right: 0
+    }
+  }, bars.map((v, i) => {
+    const isSelected = selectedBarDay === i;
+    const isHovered = hoveredBar === i;
+    const dLabel = dayLabels[i];
+    const postsToday = dayPosts(i);
+    return /*#__PURE__*/React.createElement("div", {
+      key: i,
+      style: {
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+        height: '100%',
+        cursor: 'pointer',
+        position: 'relative'
+      },
+      onClick: () => setSelectedBarDay(isSelected ? null : i),
+      onMouseEnter: () => setHoveredBar(i),
+      onMouseLeave: () => setHoveredBar(null)
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '9px',
+        marginBottom: '3px',
+        lineHeight: 1,
+        color: isSelected ? '#2563eb' : isHovered ? '#475569' : '#cbd5e1',
+        fontWeight: isSelected ? 700 : 400,
+        transition: 'all .15s'
+      }
+    }, v), /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: '100%',
+        maxWidth: '26px',
+        height: `${v / 100 * BAR_MAX_H}px`,
+        borderRadius: '6px 6px 3px 3px',
+        background: isSelected ? '#7c3aed' : isHovered ? '#3b82f6' : 'linear-gradient(180deg,#60a5fa 0%,#2563eb 100%)',
+        transition: 'all .15s',
+        position: 'relative'
+      }
+    }, isHovered && /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        bottom: 'calc(100% + 8px)',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        background: '#0f172a',
+        color: '#fff',
+        borderRadius: '9px',
+        padding: '9px 11px',
+        fontSize: '11px',
+        lineHeight: 1.5,
+        whiteSpace: 'nowrap',
+        zIndex: 100,
+        boxShadow: '0 8px 24px rgba(0,0,0,.25)',
+        minWidth: '140px'
+      }
+    }, /*#__PURE__*/React.createElement("p", {
+      style: {
+        fontWeight: 700,
+        marginBottom: '3px'
+      }
+    }, dLabel.full), /*#__PURE__*/React.createElement("p", {
+      style: {
+        color: '#93c5fd'
+      }
+    }, "Score: ", v), /*#__PURE__*/React.createElement("p", {
+      style: {
+        color: '#94a3b8'
+      }
+    }, postsToday.length || 0, " post", postsToday.length !== 1 ? 's' : ''), postsToday[0] && /*#__PURE__*/React.createElement("p", {
+      style: {
+        color: '#e2e8f0',
+        marginTop: '2px',
+        maxWidth: '140px',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis'
+      }
+    }, postsToday[0].result?.headline || 'Post'), /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        top: '100%',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: 0,
+        height: 0,
+        borderLeft: '5px solid transparent',
+        borderRight: '5px solid transparent',
+        borderTop: '5px solid #0f172a'
+      }
+    }))), barCount <= 14 && /*#__PURE__*/React.createElement("div", {
+      style: {
+        marginTop: '5px',
+        textAlign: 'center',
+        lineHeight: 1.2
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: '9px',
+        color: isSelected ? '#2563eb' : '#94a3b8',
+        fontWeight: isSelected ? 700 : 400
+      }
+    }, dLabel.abbr), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: '9px',
+        color: isSelected ? '#2563eb' : '#cbd5e1'
+      }
+    }, dLabel.num)), barCount > 14 && i % 5 === 0 && /*#__PURE__*/React.createElement("div", {
+      style: {
+        marginTop: '4px',
+        fontSize: '9px',
+        color: '#94a3b8'
+      }
+    }, dLabel.num));
+  })))), selectedBarDay !== null && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: '12px',
+      padding: '12px',
+      background: '#f8fafc',
+      border: '1px solid #e2e8f0',
+      borderRadius: '10px'
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 700,
+      color: '#334155',
+      marginBottom: '10px'
+    }
+  }, dayLabels[selectedBarDay]?.full, " \u2014 posts"), dayPosts(selectedBarDay).length === 0 ? /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      color: '#94a3b8'
+    }
+  }, "No posts for this day.") : dayPosts(selectedBarDay).map((h, i) => {
+    const p = PLATFORMS.find(x => x.id === h.platform);
+    const type = POST_TYPES.find(x => x.id === h.postType);
+    return /*#__PURE__*/React.createElement("div", {
+      key: i,
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '10px',
+        marginBottom: '8px',
+        padding: '8px',
+        background: '#fff',
+        borderRadius: '8px',
+        border: '1px solid #e2e8f0'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: '40px',
+        height: '40px',
+        borderRadius: '8px',
+        background: 'linear-gradient(135deg,#e2e8f0,#f1f5f9)',
+        flexShrink: 0,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: type?.icon || 'image',
+      size: 18,
+      stroke: "#94a3b8"
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        minWidth: 0
+      }
+    }, /*#__PURE__*/React.createElement("p", {
+      style: {
+        fontSize: '12px',
+        fontWeight: 600,
+        color: '#0f172a',
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis'
+      }
+    }, h.result?.headline || 'Post'), /*#__PURE__*/React.createElement("p", {
+      style: {
+        fontSize: '11px',
+        color: '#94a3b8',
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        marginTop: '1px'
+      }
+    }, h.result?.caption?.slice(0, 60) || '', "\u2026")), /*#__PURE__*/React.createElement("div", {
+      style: {
+        textAlign: 'right',
+        flexShrink: 0
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '5px',
+        justifyContent: 'flex-end'
+      }
+    }, /*#__PURE__*/React.createElement("img", {
+      src: p?.iconUrl,
+      alt: p?.label,
+      width: "12",
+      height: "12"
+    }), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '11px',
+        color: '#64748b'
+      }
+    }, p?.label)), h.reach && /*#__PURE__*/React.createElement("p", {
+      style: {
+        fontSize: '12px',
+        fontWeight: 600,
+        color: '#0f172a',
+        marginTop: '2px'
+      }
+    }, (h.reach || 0).toLocaleString(), " reach")));
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "panel-card"
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 700,
+      fontSize: '18px',
+      marginBottom: '4px'
+    }
+  }, "Platform breakdown"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      color: '#64748b',
+      marginBottom: '14px'
+    }
+  }, "Reach and engagement per platform this period."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gap: '10px'
+    }
+  }, PLATFORMS.map(p => {
+    const d = platformData[p.id];
+    const pct = ((d.reach - d.prevReach) / d.prevReach * 100).toFixed(1);
+    const up = d.reach >= d.prevReach;
+    const barW = Math.max(8, Math.round(d.reach / maxReach * 100));
+    return /*#__PURE__*/React.createElement("div", {
+      key: p.id,
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '10px',
+        padding: '10px',
+        border: p.id === 'twitter' ? '1.5px solid #fecaca' : '1px solid #e2e8f0',
+        borderRadius: '11px',
+        background: p.id === 'twitter' ? '#fff5f5' : '#fafafa',
+        cursor: 'pointer',
+        transition: 'all .15s'
+      },
+      onMouseEnter: e => e.currentTarget.style.background = p.id === 'twitter' ? '#fee2e2' : '#eff6ff',
+      onMouseLeave: e => e.currentTarget.style.background = p.id === 'twitter' ? '#fff5f5' : '#fafafa',
+      onClick: () => setDashboardPlatform(p.id)
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: '34px',
+        height: '34px',
+        borderRadius: '9px',
+        background: p.id === 'twitter' ? '#fef2f2' : 'linear-gradient(135deg,#f1f5f9,#e2e8f0)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0
+      }
+    }, /*#__PURE__*/React.createElement("img", {
+      src: p.iconUrl,
+      alt: p.label,
+      width: "18",
+      height: "18"
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        minWidth: 0
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: '4px'
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '12px',
+        fontWeight: 600,
+        color: p.id === 'twitter' ? '#b91c1c' : '#0f172a'
+      }
+    }, p.label, p.id === 'twitter' && /*#__PURE__*/React.createElement("span", {
+      style: {
+        marginLeft: '5px',
+        fontSize: '9px',
+        fontWeight: 700,
+        background: '#fecaca',
+        color: '#b91c1c',
+        padding: '1px 5px',
+        borderRadius: '999px'
+      }
+    }, "Declining")), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '5px'
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '11px',
+        color: '#64748b'
+      }
+    }, d.reach.toLocaleString()), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '11px',
+        fontWeight: 600,
+        color: up ? '#16a34a' : '#dc2626',
+        background: up ? '#ecfdf5' : '#fef2f2',
+        padding: '1px 5px',
+        borderRadius: '999px'
+      }
+    }, up ? '↑' : '↓', Math.abs(pct), "%"))), /*#__PURE__*/React.createElement("div", {
+      className: "progress",
+      style: {
+        height: '6px',
+        marginBottom: '4px'
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        width: barW + '%',
+        background: p.id === 'instagram' ? 'linear-gradient(90deg,#833ab4,#fd1d1d)' : p.id === 'linkedin' ? 'linear-gradient(90deg,#0077b5,#00a0dc)' : p.id === 'twitter' ? 'linear-gradient(90deg,#f87171,#dc2626)' : 'linear-gradient(90deg,#1877f2,#4267b2)'
+      }
+    })), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '11px',
+        color: '#64748b'
+      }
+    }, d.eng, " eng.")));
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: '14px',
+      padding: '11px 13px',
+      background: '#f8fafc',
+      border: '1px solid #e2e8f0',
+      borderRadius: '11px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '7px',
+      marginBottom: '3px'
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "clock",
+    size: 13,
+    stroke: "#2563eb"
+  }), /*#__PURE__*/React.createElement("strong", {
+    style: {
+      fontSize: '12px',
+      color: '#0f172a'
+    }
+  }, "Best posting window")), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '13px',
+      color: '#475569',
+      fontWeight: 500
+    }
+  }, bestTime)))));
+};
+const GeneratePostPage = ({
+  form,
+  setForm,
+  loading,
+  result,
+  error,
+  generate,
+  nextStep,
+  downloadCard,
+  onNewImage,
+  onNewCaption
+}) => {
+  const [editCaption, setEditCaption] = useState('');
+  const [editHashtags, setEditHashtags] = useState([]);
+  const prevResult = useRef(null);
+  useEffect(() => {
+    if (result && result !== prevResult.current) {
+      prevResult.current = result;
+      setEditCaption(result.caption || '');
+      setEditHashtags(result.hashtags || []);
+    }
+  }, [result]);
+  const availableAccounts = ACCOUNTS[form.platform] || [];
+  const charLimit = PLATFORM_LIMITS[form.platform] || 2200;
+  const charCount = (form.topic || '').length;
+  const charOver = charCount > charLimit;
+  const hasResult = !!result?.caption;
+  const PillBtn = ({
+    active,
+    onClick,
+    children
+  }) => /*#__PURE__*/React.createElement("button", {
+    onClick: onClick,
+    style: {
+      padding: '7px 14px',
+      borderRadius: '999px',
+      fontSize: '13px',
+      fontWeight: active ? 600 : 500,
+      border: active ? '2px solid #2563eb' : '1.5px solid #e2e8f0',
+      background: active ? '#eff6ff' : '#fff',
+      color: active ? '#2563eb' : '#64748b',
+      cursor: 'pointer',
+      transition: 'all .15s',
+      whiteSpace: 'nowrap',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '5px'
+    }
+  }, children);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "fade-up"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "page-head",
+    style: {
+      marginBottom: '22px'
+    }
+  }, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 800,
+      fontSize: '26px',
+      marginBottom: '4px'
+    }
+  }, "Generate Post"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '13px',
+      color: '#64748b'
+    }
+  }, "Describe what you want to post, pick your tone, platform and type, then hit Generate.")), /*#__PURE__*/React.createElement("div", {
+    className: "grid-2",
+    style: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr',
+      gap: '22px',
+      alignItems: 'start'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gap: '14px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "panel-card",
+    style: {
+      padding: '20px'
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: '14px',
+      fontWeight: 700,
+      color: '#0f172a',
+      display: 'block',
+      marginBottom: '10px'
+    }
+  }, "What do you want to post?"), /*#__PURE__*/React.createElement("textarea", {
+    className: "textarea-field",
+    value: form.topic,
+    onChange: e => setForm(prev => ({
+      ...prev,
+      topic: e.target.value
+    })),
+    placeholder: "Describe your post\u2026 e.g. announce our new feature with a professional tone for LinkedIn.",
+    style: {
+      minHeight: '120px',
+      fontSize: '15px',
+      lineHeight: 1.65,
+      resize: 'vertical'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginTop: '6px',
+      marginBottom: '16px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: '6px',
+      flexWrap: 'wrap'
+    }
+  }, QUICK_STARTS.map(q => /*#__PURE__*/React.createElement("button", {
+    key: q.label,
+    onClick: () => setForm(prev => ({
+      ...prev,
+      topic: q.text
+    })),
+    style: {
+      padding: '4px 11px',
+      borderRadius: '999px',
+      fontSize: '12px',
+      fontWeight: 500,
+      border: '1px solid #bfdbfe',
+      background: '#eff6ff',
+      color: '#1d4ed8',
+      cursor: 'pointer',
+      transition: 'all .14s'
+    }
+  }, q.label))), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: '12px',
+      flexShrink: 0,
+      marginLeft: '8px',
+      fontWeight: charOver ? 700 : 400,
+      color: charOver ? '#dc2626' : charCount > charLimit * 0.85 ? '#c2410c' : '#94a3b8'
+    }
+  }, charCount.toLocaleString(), " / ", charLimit.toLocaleString())), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 700,
+      color: '#64748b',
+      marginBottom: '8px',
+      textTransform: 'uppercase',
+      letterSpacing: '.06em'
+    }
+  }, "Tone"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: '8px',
+      flexWrap: 'wrap',
+      marginBottom: '16px'
+    }
+  }, TONES_PILLS.map(t => /*#__PURE__*/React.createElement(PillBtn, {
+    key: t.id,
+    active: form.tone === t.id,
+    onClick: () => setForm(prev => ({
+      ...prev,
+      tone: t.id
+    }))
+  }, t.label))), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 700,
+      color: '#64748b',
+      marginBottom: '8px',
+      textTransform: 'uppercase',
+      letterSpacing: '.06em'
+    }
+  }, "Platform"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: '8px',
+      flexWrap: 'wrap',
+      marginBottom: '16px'
+    }
+  }, PLATFORMS.map(p => /*#__PURE__*/React.createElement(PillBtn, {
+    key: p.id,
+    active: form.platform === p.id,
+    onClick: () => setForm(prev => ({
+      ...prev,
+      platform: p.id,
+      publishPlatform: p.id,
+      publishAccount: (ACCOUNTS[p.id] || [])[0]?.id || ''
+    }))
+  }, /*#__PURE__*/React.createElement("img", {
+    src: p.iconUrl,
+    alt: p.label,
+    width: "13",
+    height: "13"
+  }), p.label))), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 700,
+      color: '#64748b',
+      marginBottom: '8px',
+      textTransform: 'uppercase',
+      letterSpacing: '.06em'
+    }
+  }, "Post type"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: '8px',
+      flexWrap: 'wrap',
+      marginBottom: '16px'
+    }
+  }, POST_TYPES.map(t => /*#__PURE__*/React.createElement(PillBtn, {
+    key: t.id,
+    active: form.postType === t.id,
+    onClick: () => setForm(prev => ({
+      ...prev,
+      postType: t.id
+    }))
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: t.icon,
+    size: 13,
+    stroke: form.postType === t.id ? '#2563eb' : '#64748b'
+  }), t.label))), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 700,
+      color: '#64748b',
+      marginBottom: '8px',
+      textTransform: 'uppercase',
+      letterSpacing: '.06em'
+    }
+  }, "Media ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontWeight: 400,
+      textTransform: 'none',
+      letterSpacing: 0,
+      color: '#94a3b8',
+      fontSize: '11px'
+    }
+  }, "(optional)")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: '18px'
+    }
+  }, /*#__PURE__*/React.createElement(MediaUploader, {
+    form: form,
+    setForm: setForm
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "btn-primary",
+    style: {
+      width: '100%',
+      padding: '14px',
+      fontSize: '16px',
+      fontWeight: 700,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '9px',
+      borderRadius: '12px'
+    },
+    onClick: generate,
+    disabled: loading
+  }, loading ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+    className: "spin",
+    style: {
+      display: 'inline-flex'
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "spark",
+    size: 16
+  })), " Generating\u2026") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(Icon, {
+    name: "stars",
+    size: 16
+  }), " Generate post"))), hasResult && /*#__PURE__*/React.createElement("div", {
+    className: "panel-card",
+    style: {
+      padding: '20px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '10px',
+      marginBottom: '16px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: '32px',
+      height: '32px',
+      borderRadius: '9px',
+      background: '#eff6ff',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "send",
+    size: 15,
+    stroke: "#2563eb"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '15px',
+      fontWeight: 700,
+      color: '#0f172a'
+    }
+  }, "Ready to publish?"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      color: '#64748b'
+    }
+  }, "Choose your account and publishing time"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gap: '12px'
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: '13px',
+      fontWeight: 600,
+      color: '#374151',
+      display: 'block',
+      marginBottom: '6px'
+    }
+  }, "Account"), /*#__PURE__*/React.createElement("select", {
+    className: "select-field",
+    value: form.publishAccount,
+    onChange: e => setForm(prev => ({
+      ...prev,
+      publishAccount: e.target.value
+    }))
+  }, availableAccounts.map(a => /*#__PURE__*/React.createElement("option", {
+    key: a.id,
+    value: a.id
+  }, a.name, " (", a.type, " \xB7 ", a.followers, ")")))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: '8px'
+    }
+  }, [{
+    id: 'now',
+    label: 'Post now',
+    icon: 'send'
+  }, {
+    id: 'schedule',
+    label: 'Schedule',
+    icon: 'cal'
+  }].map(opt => /*#__PURE__*/React.createElement("button", {
+    key: opt.id,
+    onClick: () => setForm(prev => ({
+      ...prev,
+      scheduleMode: opt.id
+    })),
+    style: {
+      flex: 1,
+      padding: '11px 10px',
+      borderRadius: '10px',
+      border: form.scheduleMode === opt.id ? '2px solid #2563eb' : '1.5px solid #e2e8f0',
+      background: form.scheduleMode === opt.id ? '#eff6ff' : '#fff',
+      cursor: 'pointer',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      gap: '5px',
+      transition: 'all .15s'
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: opt.icon,
+    size: 16,
+    stroke: form.scheduleMode === opt.id ? '#2563eb' : '#94a3b8'
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 600,
+      color: form.scheduleMode === opt.id ? '#2563eb' : '#64748b'
+    }
+  }, opt.label)))), form.scheduleMode === 'schedule' && /*#__PURE__*/React.createElement("div", {
+    className: "grid-2",
+    style: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr',
+      gap: '10px'
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 600,
+      color: '#374151',
+      display: 'block',
+      marginBottom: '5px'
+    }
+  }, "Date"), /*#__PURE__*/React.createElement("input", {
+    className: "input-field",
+    type: "date",
+    value: form.scheduleDate,
+    onChange: e => setForm(prev => ({
+      ...prev,
+      scheduleDate: e.target.value
+    }))
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 600,
+      color: '#374151',
+      display: 'block',
+      marginBottom: '5px'
+    }
+  }, "Time"), /*#__PURE__*/React.createElement("input", {
+    className: "input-field",
+    type: "time",
+    value: form.scheduleTime,
+    onChange: e => setForm(prev => ({
+      ...prev,
+      scheduleTime: e.target.value
+    }))
+  }))), /*#__PURE__*/React.createElement("button", {
+    className: "btn-primary",
+    style: {
+      width: '100%',
+      padding: '13px',
+      fontSize: '15px',
+      fontWeight: 700,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '8px',
+      borderRadius: '11px'
+    },
+    onClick: nextStep
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: form.scheduleMode === 'schedule' ? 'cal' : 'send',
+    size: 15
+  }), form.scheduleMode === 'schedule' ? 'Save Schedule' : 'Post Now'))), error && /*#__PURE__*/React.createElement("div", {
+    className: "error-box"
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "alert",
+    size: 15
+  }), error)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'sticky',
+      top: '80px'
+    }
+  }, !hasResult && !loading && /*#__PURE__*/React.createElement("div", {
+    style: {
+      border: '2px dashed #e2e8f0',
+      borderRadius: '18px',
+      padding: '52px 24px',
+      textAlign: 'center',
+      background: '#fafafa'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'center',
+      marginBottom: '14px',
+      opacity: .3
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "image",
+    size: 52,
+    stroke: "#94a3b8"
+  })), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 700,
+      fontSize: '17px',
+      color: '#94a3b8',
+      marginBottom: '6px'
+    }
+  }, "Preview will appear here"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '13px',
+      color: '#cbd5e1'
+    }
+  }, "Enter a prompt and hit Generate post to get started.")), loading && /*#__PURE__*/React.createElement("div", {
+    className: "panel-card",
+    style: {
+      padding: '20px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "skeleton",
+    style: {
+      height: '300px',
+      marginBottom: '14px'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "skeleton",
+    style: {
+      height: '18px',
+      marginBottom: '8px'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "skeleton",
+    style: {
+      height: '14px',
+      marginBottom: '8px',
+      width: '80%'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: '6px',
+      flexWrap: 'wrap',
+      marginTop: '8px'
+    }
+  }, [...Array(5)].map((_, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    className: "skeleton",
+    style: {
+      height: '26px',
+      width: `${56 + i * 10}px`,
+      borderRadius: '999px'
+    }
+  })))), hasResult && !loading && /*#__PURE__*/React.createElement("div", {
+    className: "panel-card",
+    style: {
+      padding: '18px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: '12px'
+    }
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 700,
+      fontSize: '17px'
+    }
+  }, "Post preview"), /*#__PURE__*/React.createElement(CopyBtn, {
+    text: editCaption + '\n\n' + editHashtags.map(h => '#' + h).join(' '),
+    label: "Copy all"
+  })), /*#__PURE__*/React.createElement(PostVisual, {
+    result: result,
+    platform: form.platform,
+    uploadedAsset: form.uploadedFile || null,
+    postType: form.postType
+  }), /*#__PURE__*/React.createElement("button", {
+    onClick: onNewImage,
+    style: {
+      marginTop: '8px',
+      width: '100%',
+      padding: '8px',
+      border: '1.5px solid #e2e8f0',
+      borderRadius: '9px',
+      background: '#fafafa',
+      cursor: 'pointer',
+      fontSize: '13px',
+      color: '#475569',
+      fontWeight: 500,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '6px',
+      transition: 'all .15s'
+    },
+    onMouseEnter: e => e.currentTarget.style.borderColor = '#2563eb',
+    onMouseLeave: e => e.currentTarget.style.borderColor = '#e2e8f0'
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "image",
+    size: 13
+  }), " Regenerate image"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: '14px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: '6px'
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: '13px',
+      fontWeight: 600,
+      color: '#374151'
+    }
+  }, "Caption"), /*#__PURE__*/React.createElement("button", {
+    onClick: onNewCaption,
+    style: {
+      background: 'none',
+      border: '1px solid #e2e8f0',
+      borderRadius: '7px',
+      padding: '4px 10px',
+      fontSize: '12px',
+      color: '#475569',
+      cursor: 'pointer',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '4px',
+      transition: 'all .14s'
+    },
+    onMouseEnter: e => e.currentTarget.style.borderColor = '#2563eb',
+    onMouseLeave: e => e.currentTarget.style.borderColor = '#e2e8f0'
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "spark",
+    size: 12
+  }), " Regenerate caption")), /*#__PURE__*/React.createElement("textarea", {
+    className: "textarea-field",
+    value: editCaption,
+    onChange: e => setEditCaption(e.target.value),
+    style: {
+      minHeight: '100px',
+      fontSize: '13.5px',
+      lineHeight: 1.65
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: '12px'
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: '13px',
+      fontWeight: 600,
+      color: '#374151',
+      display: 'block',
+      marginBottom: '8px'
+    }
+  }, "Hashtags"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      gap: '6px'
+    }
+  }, editHashtags.map((tag, i) => /*#__PURE__*/React.createElement("span", {
+    key: i,
+    style: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '5px',
+      padding: '5px 10px',
+      background: '#eff6ff',
+      border: '1px solid #bfdbfe',
+      borderRadius: '999px',
+      fontSize: '12px',
+      color: '#1d4ed8',
+      fontWeight: 500
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "hash",
+    size: 11
+  }), tag.replace(/^#/, ''), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setEditHashtags(prev => prev.filter((_, j) => j !== i)),
+    style: {
+      background: 'none',
+      border: 'none',
+      cursor: 'pointer',
+      color: '#93c5fd',
+      padding: '0 0 0 2px',
+      lineHeight: 1,
+      fontSize: '13px'
+    }
+  }, "\xD7"))))), result && /*#__PURE__*/React.createElement(PostQualityScores, {
+    result: result
+  }), /*#__PURE__*/React.createElement("button", {
+    onClick: downloadCard,
+    style: {
+      marginTop: '14px',
+      background: 'none',
+      border: 'none',
+      cursor: 'pointer',
+      fontSize: '12px',
+      color: '#94a3b8',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '4px',
+      textDecoration: 'underline',
+      textUnderlineOffset: '3px',
+      padding: 0
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "upload",
+    size: 12
+  }), " Download preview as PNG")))));
+};
+const PostsPage = ({
+  history,
+  setActiveNav
+}) => {
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('all');
+  const [platform, setPlatform] = useState('all');
+  const [sort, setSort] = useState('newest');
+  const [editPost, setEditPost] = useState(null);
+  const [expandedPost, setExpandedPost] = useState(null);
+  const allPosts = useMemo(() => {
+    const historyPosts = history.map((h, i) => ({
+      id: 'h' + i,
+      platform: h.platform,
+      postType: h.postType,
+      caption: h.result?.caption || '',
+      hashtags: h.result?.hashtags || [],
+      status: h.scheduleMode === 'schedule' ? 'scheduled' : 'published',
+      date: new Date(Date.now() - i * 3600000 * 6).toISOString(),
+      scheduledFor: h.publishAt,
+      reach: Math.floor(Math.random() * 15000 + 2000),
+      engagement: (Math.random() * 8 + 2).toFixed(1) + '%',
+      thumbnail: null
+    }));
+    return [...historyPosts, ...DEMO_POSTS];
+  }, [history]);
+  const filtered = useMemo(() => {
+    let list = allPosts;
+    if (search.trim()) list = list.filter(p => p.caption.toLowerCase().includes(search.toLowerCase()));
+    if (status !== 'all') list = list.filter(p => p.status === status);
+    if (platform !== 'all') list = list.filter(p => p.platform === platform);
+    if (sort === 'newest') list = [...list].sort((a, b) => new Date(b.date) - new Date(a.date));
+    if (sort === 'oldest') list = [...list].sort((a, b) => new Date(a.date) - new Date(b.date));
+    if (sort === 'reach') list = [...list].sort((a, b) => (b.reach || 0) - (a.reach || 0));
+    return list;
+  }, [allPosts, search, status, platform, sort]);
+  const PillBtn = ({
+    active,
+    onClick,
+    children
+  }) => /*#__PURE__*/React.createElement("button", {
+    onClick: onClick,
+    style: {
+      padding: '6px 14px',
+      borderRadius: '999px',
+      fontSize: '13px',
+      fontWeight: active ? 600 : 500,
+      border: active ? '2px solid #2563eb' : '1.5px solid #e2e8f0',
+      background: active ? '#eff6ff' : '#fff',
+      color: active ? '#2563eb' : '#64748b',
+      cursor: 'pointer',
+      transition: 'all .15s',
+      whiteSpace: 'nowrap',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '5px'
+    }
+  }, children);
+  const fmtDate = iso => {
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    }) + ' · ' + d.toLocaleTimeString('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "fade-up"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "page-head",
+    style: {
+      marginBottom: '18px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: '14px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 800,
+      fontSize: '26px',
+      marginBottom: '4px'
+    }
+  }, "Posts"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '13px',
+      color: '#64748b'
+    }
+  }, "All your content across every platform in one place.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: '8px',
+      alignItems: 'center',
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement("select", {
+    className: "select-field",
+    value: sort,
+    onChange: e => setSort(e.target.value),
+    style: {
+      minWidth: '150px',
+      fontSize: '13px'
+    }
+  }, SORT_OPTIONS.map(s => /*#__PURE__*/React.createElement("option", {
+    key: s.id,
+    value: s.id
+  }, s.label))), /*#__PURE__*/React.createElement("button", {
+    className: "btn-primary",
+    style: {
+      padding: '9px 18px',
+      fontSize: '13px',
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '6px',
+      whiteSpace: 'nowrap'
+    },
+    onClick: () => setActiveNav('generate')
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "plus",
+    size: 14
+  }), " New Post")))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      marginBottom: '14px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      left: '13px',
+      top: '50%',
+      transform: 'translateY(-50%)',
+      pointerEvents: 'none',
+      opacity: .45
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "search",
+    size: 15,
+    stroke: "#64748b"
+  })), /*#__PURE__*/React.createElement("input", {
+    className: "input-field",
+    value: search,
+    onChange: e => setSearch(e.target.value),
+    placeholder: "Search posts by caption keyword\u2026",
+    style: {
+      paddingLeft: '38px'
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: '12px',
+      flexWrap: 'wrap',
+      marginBottom: '18px',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("select", {
+    className: "select-field",
+    value: status,
+    onChange: e => setStatus(e.target.value),
+    style: {
+      minWidth: '140px',
+      fontSize: '13px',
+      flex: '0 0 auto'
+    }
+  }, STATUS_OPTIONS.map(s => /*#__PURE__*/React.createElement("option", {
+    key: s.id,
+    value: s.id
+  }, s.label))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: '7px',
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement(PillBtn, {
+    active: platform === 'all',
+    onClick: () => setPlatform('all')
+  }, "All"), PLATFORMS.map(p => /*#__PURE__*/React.createElement(PillBtn, {
+    key: p.id,
+    active: platform === p.id,
+    onClick: () => setPlatform(p.id)
+  }, /*#__PURE__*/React.createElement("img", {
+    src: p.iconUrl,
+    alt: p.label,
+    width: "13",
+    height: "13"
+  }), p.label))), (search || status !== 'all' || platform !== 'all') && /*#__PURE__*/React.createElement("button", {
+    onClick: () => {
+      setSearch('');
+      setStatus('all');
+      setPlatform('all');
+    },
+    style: {
+      fontSize: '12px',
+      color: '#64748b',
+      background: 'none',
+      border: '1px solid #e2e8f0',
+      borderRadius: '7px',
+      padding: '5px 10px',
+      cursor: 'pointer'
+    }
+  }, "Clear filters")), filtered.length === 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: 'center',
+      padding: '64px 24px',
+      border: '2px dashed #e2e8f0',
+      borderRadius: '18px',
+      background: '#fafafa'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'center',
+      marginBottom: '16px',
+      opacity: .3
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "layers",
+    size: 56,
+    stroke: "#94a3b8"
+  })), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 700,
+      fontSize: '18px',
+      color: '#94a3b8',
+      marginBottom: '8px'
+    }
+  }, search || status !== 'all' || platform !== 'all' ? 'No posts match your filters' : 'No posts yet'), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '13px',
+      color: '#cbd5e1',
+      marginBottom: '20px'
+    }
+  }, search || status !== 'all' || platform !== 'all' ? 'Try clearing your filters to see all posts.' : 'Generate your first post to see it appear here.'), !search && status === 'all' && platform === 'all' && /*#__PURE__*/React.createElement("button", {
+    className: "btn-primary",
+    style: {
+      padding: '11px 22px',
+      fontSize: '14px',
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '7px'
+    },
+    onClick: () => setActiveNav('generate')
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "stars",
+    size: 14
+  }), " Generate your first post")), filtered.length > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gap: '10px'
+    }
+  }, filtered.map(post => {
+    const p = PLATFORMS.find(x => x.id === post.platform);
+    const st = STATUS_STYLE[post.status] || STATUS_STYLE.draft;
+    const type = POST_TYPES.find(x => x.id === post.postType);
+    const isFailed = post.status === 'failed';
+    const isPublished = post.status === 'published';
+    const isExpanded = expandedPost === post.id;
+    return /*#__PURE__*/React.createElement("div", {
+      key: post.id,
+      style: {
+        background: '#fff',
+        border: isFailed ? '1.5px solid #fecaca' : '1px solid #e2e8f0',
+        borderLeft: isFailed ? '4px solid #dc2626' : undefined,
+        borderRadius: '14px',
+        boxShadow: isExpanded ? '0 6px 24px rgba(15,23,42,.10)' : '0 1px 4px rgba(0,0,0,.04)',
+        transition: 'box-shadow .2s',
+        overflow: 'hidden'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: '14px',
+        padding: '14px',
+        cursor: isPublished ? 'pointer' : 'default'
+      },
+      onClick: () => isPublished && setExpandedPost(isExpanded ? null : post.id),
+      onMouseEnter: e => {
+        if (!isExpanded) e.currentTarget.parentElement.style.boxShadow = '0 6px 20px rgba(15,23,42,.08)';
+      },
+      onMouseLeave: e => {
+        if (!isExpanded) e.currentTarget.parentElement.style.boxShadow = '0 1px 4px rgba(0,0,0,.04)';
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'relative',
+        flexShrink: 0,
+        width: '64px',
+        height: '64px',
+        borderRadius: '10px',
+        overflow: 'hidden',
+        background: TYPE_GRAD[post.platform] || '#e2e8f0'
+      }
+    }, post.thumbnail ? /*#__PURE__*/React.createElement("img", {
+      src: post.thumbnail,
+      alt: "",
+      style: {
+        width: '100%',
+        height: '100%',
+        objectFit: 'cover'
+      }
+    }) : /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: .35
+      }
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: type?.icon || 'image',
+      size: 26,
+      stroke: "white"
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        bottom: '4px',
+        right: '4px',
+        width: '20px',
+        height: '20px',
+        borderRadius: '50%',
+        background: 'rgba(0,0,0,.55)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }
+    }, /*#__PURE__*/React.createElement("img", {
+      src: p?.iconUrl,
+      alt: p?.label,
+      width: "11",
+      height: "11",
+      style: {
+        filter: 'brightness(0) invert(1)'
+      }
+    }))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        minWidth: 0
+      }
+    }, /*#__PURE__*/React.createElement("p", {
+      style: {
+        fontSize: '13.5px',
+        color: '#0f172a',
+        lineHeight: 1.55,
+        marginBottom: '4px',
+        display: '-webkit-box',
+        WebkitLineClamp: 2,
+        WebkitBoxOrient: 'vertical',
+        overflow: 'hidden'
+      }
+    }, post.caption || 'No caption'), isFailed && post.failReason && /*#__PURE__*/React.createElement("p", {
+      style: {
+        fontSize: '12px',
+        color: '#dc2626',
+        marginBottom: '4px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '4px'
+      }
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "alert",
+      size: 12
+    }), post.failReason), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px',
+        flexWrap: 'wrap',
+        marginTop: '4px'
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '11px',
+        color: '#94a3b8'
+      }
+    }, fmtDate(post.date)), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '11px',
+        color: '#94a3b8'
+      }
+    }, "\xB7"), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '11px',
+        color: '#94a3b8'
+      }
+    }, p?.label), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '11px',
+        color: '#94a3b8'
+      }
+    }, "\xB7"), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '11px',
+        color: '#94a3b8'
+      }
+    }, type?.label || 'Post')), post.status === 'scheduled' && /*#__PURE__*/React.createElement("div", {
+      style: {
+        marginTop: '5px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px'
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '12px',
+        color: '#2563eb',
+        fontWeight: 600,
+        display: 'flex',
+        alignItems: 'center',
+        gap: '4px'
+      }
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "clock",
+      size: 12
+    }), post.scheduledFor), /*#__PURE__*/React.createElement("button", {
+      onClick: e => {
+        e.stopPropagation();
+        setEditPost(post.id);
+      },
+      style: {
+        fontSize: '12px',
+        color: '#2563eb',
+        background: 'none',
+        border: 'none',
+        cursor: 'pointer',
+        textDecoration: 'underline',
+        textUnderlineOffset: '2px',
+        padding: 0
+      }
+    }, "Edit schedule"))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flexShrink: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-end',
+        gap: '8px'
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "badge",
+      style: {
+        background: st.bg,
+        color: st.color
+      }
+    }, st.label), isPublished && /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '4px',
+        fontSize: '12px',
+        color: '#2563eb',
+        fontWeight: 500,
+        marginTop: '4px'
+      }
+    }, /*#__PURE__*/React.createElement("span", null, isExpanded ? 'Hide report' : 'View report'), /*#__PURE__*/React.createElement("svg", {
+      width: "14",
+      height: "14",
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "#2563eb",
+      strokeWidth: "2.5",
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      style: {
+        transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+        transition: 'transform .2s'
+      }
+    }, /*#__PURE__*/React.createElement("polyline", {
+      points: "6 9 12 15 18 9"
+    }))))), isPublished && isExpanded && (() => {
+      const sc = scoreFromResult({
+        caption: post.caption,
+        hashtags: post.hashtags || []
+      });
+      const metrics = [{
+        label: 'Reach',
+        value: post.reach?.toLocaleString(),
+        unit: 'people',
+        icon: 'eye',
+        color: '#2563eb',
+        bg: '#eff6ff'
+      }, {
+        label: 'Engagement',
+        value: post.engagement,
+        unit: 'rate',
+        icon: 'bolt',
+        color: '#7c3aed',
+        bg: '#f5f3ff'
+      }];
+      const scores = [{
+        label: 'Hook Strength',
+        val: sc.hook,
+        icon: 'bolt'
+      }, {
+        label: 'Caption Quality',
+        val: sc.caption,
+        icon: 'layers'
+      }, {
+        label: 'Hashtag Score',
+        val: sc.hashtag,
+        icon: 'hash'
+      }];
+      return /*#__PURE__*/React.createElement("div", {
+        style: {
+          borderTop: '1px solid #f1f5f9',
+          background: '#fafbff',
+          padding: '16px 16px 18px'
+        }
+      }, /*#__PURE__*/React.createElement("div", {
+        style: {
+          display: 'flex',
+          gap: '10px',
+          marginBottom: '14px'
+        }
+      }, metrics.map(m => /*#__PURE__*/React.createElement("div", {
+        key: m.label,
+        style: {
+          flex: 1,
+          background: '#fff',
+          border: '1px solid #e2e8f0',
+          borderRadius: '12px',
+          padding: '12px 14px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px'
+        }
+      }, /*#__PURE__*/React.createElement("div", {
+        style: {
+          width: '34px',
+          height: '34px',
+          borderRadius: '9px',
+          background: m.bg,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0
+        }
+      }, /*#__PURE__*/React.createElement(Icon, {
+        name: m.icon,
+        size: 16,
+        stroke: m.color
+      })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
+        style: {
+          fontSize: '16px',
+          fontWeight: 800,
+          color: '#0f172a',
+          lineHeight: 1
+        }
+      }, m.value), /*#__PURE__*/React.createElement("p", {
+        style: {
+          fontSize: '11px',
+          color: '#94a3b8',
+          marginTop: '2px'
+        }
+      }, m.label, " \xB7 ", m.unit))))), /*#__PURE__*/React.createElement("p", {
+        style: {
+          fontSize: '11px',
+          fontWeight: 700,
+          color: '#94a3b8',
+          letterSpacing: '.06em',
+          textTransform: 'uppercase',
+          marginBottom: '10px'
+        }
+      }, "Content Analysis"), /*#__PURE__*/React.createElement("div", {
+        style: {
+          display: 'grid',
+          gap: '8px'
+        }
+      }, scores.map(s => {
+        const r = ratingFromFill(s.val);
+        return /*#__PURE__*/React.createElement("div", {
+          key: s.label,
+          style: {
+            background: '#fff',
+            border: '1px solid #e2e8f0',
+            borderRadius: '10px',
+            padding: '10px 14px'
+          }
+        }, /*#__PURE__*/React.createElement("div", {
+          style: {
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '6px'
+          }
+        }, /*#__PURE__*/React.createElement("span", {
+          style: {
+            fontSize: '12px',
+            fontWeight: 600,
+            color: '#374151',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '5px'
+          }
+        }, /*#__PURE__*/React.createElement(Icon, {
+          name: s.icon,
+          size: 13,
+          stroke: "#64748b"
+        }), s.label), /*#__PURE__*/React.createElement("span", {
+          style: {
+            fontSize: '11px',
+            fontWeight: 700,
+            padding: '2px 9px',
+            borderRadius: '999px',
+            background: r.bg,
+            color: r.color
+          }
+        }, r.label)), /*#__PURE__*/React.createElement("div", {
+          style: {
+            height: '6px',
+            borderRadius: '999px',
+            background: '#f1f5f9',
+            overflow: 'hidden'
+          }
+        }, /*#__PURE__*/React.createElement("div", {
+          style: {
+            height: '100%',
+            width: s.val + '%',
+            borderRadius: '999px',
+            background: s.val >= 70 ? '#22c55e' : s.val >= 45 ? '#f59e0b' : '#ef4444',
+            transition: 'width .4s ease'
+          }
+        })), /*#__PURE__*/React.createElement("p", {
+          style: {
+            fontSize: '11px',
+            color: '#94a3b8',
+            marginTop: '4px',
+            textAlign: 'right'
+          }
+        }, s.val, "/100"));
+      })));
+    })());
+  })), editPost && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'fixed',
+      inset: 0,
+      background: 'rgba(15,23,42,.4)',
+      zIndex: 200,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    onClick: () => setEditPost(null)
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: '#fff',
+      borderRadius: '16px',
+      padding: '24px',
+      width: '340px',
+      boxShadow: '0 24px 60px rgba(0,0,0,.18)'
+    },
+    onClick: e => e.stopPropagation()
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 700,
+      fontSize: '17px',
+      marginBottom: '14px'
+    }
+  }, "Edit schedule"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gap: '10px',
+      marginBottom: '16px'
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 600,
+      color: '#374151',
+      display: 'block',
+      marginBottom: '5px'
+    }
+  }, "Date"), /*#__PURE__*/React.createElement("input", {
+    className: "input-field",
+    type: "date"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 600,
+      color: '#374151',
+      display: 'block',
+      marginBottom: '5px'
+    }
+  }, "Time"), /*#__PURE__*/React.createElement("input", {
+    className: "input-field",
+    type: "time"
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: '8px'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn-primary",
+    style: {
+      flex: 1,
+      padding: '10px'
+    },
+    onClick: () => setEditPost(null)
+  }, "Save"), /*#__PURE__*/React.createElement("button", {
+    className: "btn-secondary",
+    style: {
+      flex: 1,
+      padding: '10px'
+    },
+    onClick: () => setEditPost(null)
+  }, "Cancel")))));
+};
+const UploadPage = ({
+  uploadedAssets,
+  setUploadedAssets
+}) => {
+  const [dragging, setDragging] = useState(false);
+  const fileRef = useRef();
+  const handleFiles = fileList => {
+    const arr = Array.from(fileList).map(f => ({
+      id: Math.random().toString(36).slice(2),
+      name: f.name,
+      type: f.type,
+      size: (f.size / 1024).toFixed(1) + ' KB',
+      url: URL.createObjectURL(f)
+    }));
+    setUploadedAssets(prev => [...arr, ...prev]);
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "fade-up"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "page-head",
+    style: {
+      marginBottom: '18px'
+    }
+  }, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 800,
+      fontSize: '26px',
+      marginBottom: '4px'
+    }
+  }, "Upload Assets"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '13px',
+      color: '#64748b'
+    }
+  }, "Upload brand images, videos, and documents to use in your posts.")), /*#__PURE__*/React.createElement("div", {
+    className: "panel-card",
+    style: {
+      marginBottom: '16px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '32px',
+      border: '2px dashed ' + (dragging ? '#2563eb' : '#e2e8f0'),
+      borderRadius: '14px',
+      textAlign: 'center',
+      cursor: 'pointer',
+      background: dragging ? '#eff6ff' : '#fafafa',
+      transition: 'all .15s'
+    },
+    onDrop: e => {
+      e.preventDefault();
+      setDragging(false);
+      handleFiles(e.dataTransfer.files);
+    },
+    onDragOver: e => {
+      e.preventDefault();
+      setDragging(true);
+    },
+    onDragLeave: () => setDragging(false),
+    onClick: () => fileRef.current?.click()
+  }, /*#__PURE__*/React.createElement("input", {
+    ref: fileRef,
+    type: "file",
+    multiple: true,
+    accept: "image/*,video/*,.pdf,.pptx,.docx",
+    style: {
+      display: 'none'
+    },
+    onChange: e => handleFiles(e.target.files)
+  }), /*#__PURE__*/React.createElement(Icon, {
+    name: "upload",
+    size: 36,
+    stroke: "#2563eb"
+  }), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 700,
+      fontSize: '18px',
+      margin: '10px 0 4px'
+    }
+  }, "Drop files here or click to upload"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '13px',
+      color: '#64748b'
+    }
+  }, "PNG, JPG, GIF, MP4, PDF, PPTX \u2014 max 25MB each"), /*#__PURE__*/React.createElement("button", {
+    className: "btn-primary",
+    style: {
+      marginTop: '14px',
+      padding: '10px 24px'
+    },
+    onClick: e => {
+      e.stopPropagation();
+      fileRef.current?.click();
+    }
+  }, "Choose files"))), uploadedAssets.length > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fill,minmax(140px,1fr))',
+      gap: '12px'
+    }
+  }, uploadedAssets.map(f => /*#__PURE__*/React.createElement("div", {
+    key: f.id,
+    style: {
+      border: '1px solid #e2e8f0',
+      borderRadius: '12px',
+      overflow: 'hidden',
+      background: '#fff',
+      boxShadow: '0 1px 4px rgba(0,0,0,.04)'
+    }
+  }, f.type?.startsWith('image/') ? /*#__PURE__*/React.createElement("img", {
+    src: f.url,
+    alt: f.name,
+    style: {
+      width: '100%',
+      height: '100px',
+      objectFit: 'cover',
+      display: 'block'
+    }
+  }) : /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: '100px',
+      background: 'linear-gradient(135deg,#f1f5f9,#e2e8f0)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "upload",
+    size: 28,
+    stroke: "#94a3b8"
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '8px 10px'
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 600,
+      color: '#0f172a',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap'
+    }
+  }, f.name), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '11px',
+      color: '#94a3b8',
+      marginTop: '2px'
+    }
+  }, f.size), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setUploadedAssets(prev => prev.filter(x => x.id !== f.id)),
+    style: {
+      marginTop: '6px',
+      fontSize: '11px',
+      color: '#dc2626',
+      background: 'none',
+      border: 'none',
+      cursor: 'pointer',
+      padding: 0
+    }
+  }, "Remove"))))), uploadedAssets.length === 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: 'center',
+      padding: '32px',
+      color: '#94a3b8',
+      fontSize: '13px'
+    }
+  }, "No assets uploaded yet."));
+};
+const SettingsPage = ({
+  settings,
+  setSettings
+}) => {
+  const upd = (k, v) => setSettings(prev => ({
+    ...prev,
+    [k]: v
+  }));
+  const PLATFORMS_CONN = [{
+    id: 'instagram',
+    label: 'Instagram',
+    iconUrl: 'https://cdn.simpleicons.org/instagram/e1306c'
+  }, {
+    id: 'linkedin',
+    label: 'LinkedIn',
+    iconUrl: 'https://cdn.simpleicons.org/linkedin/0077b5'
+  }, {
+    id: 'twitter',
+    label: 'Twitter/X',
+    iconUrl: 'https://cdn.simpleicons.org/x/000000'
+  }, {
+    id: 'facebook',
+    label: 'Facebook',
+    iconUrl: 'https://cdn.simpleicons.org/facebook/1877f2'
+  }];
+  const TONES_S = ['Professional', 'Casual', 'Bold', 'Witty'];
+  const DEF_TYPES = ['Static Image', 'Carousel', 'Video'];
+  const PillRow = ({
+    options,
+    value,
+    onChange,
+    renderLabel
+  }) => /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: '8px',
+      flexWrap: 'wrap'
+    }
+  }, options.map(opt => {
+    const val = typeof opt === 'string' ? opt : opt.id;
+    const active = value === val;
+    return /*#__PURE__*/React.createElement("button", {
+      key: val,
+      onClick: () => onChange(val),
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '6px',
+        padding: '7px 14px',
+        borderRadius: '999px',
+        fontSize: '13px',
+        fontWeight: active ? 600 : 500,
+        border: active ? '2px solid #2563eb' : '1.5px solid #e2e8f0',
+        background: active ? '#eff6ff' : '#fff',
+        color: active ? '#2563eb' : '#64748b',
+        cursor: 'pointer',
+        transition: 'all .15s',
+        whiteSpace: 'nowrap'
+      }
+    }, renderLabel ? renderLabel(opt) : opt);
+  }));
+  const FieldBlock = ({
+    label,
+    helper,
+    children
+  }) => /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: '18px'
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: '13px',
+      fontWeight: 600,
+      color: '#374151',
+      display: 'block',
+      marginBottom: '5px'
+    }
+  }, label), children, helper && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '11.5px',
+      color: '#94a3b8',
+      marginTop: '5px'
+    }
+  }, helper));
+  const SectionCard = ({
+    title,
+    children
+  }) => /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: '#fff',
+      border: '1px solid #e2e8f0',
+      borderRadius: '16px',
+      padding: '24px',
+      marginBottom: '16px',
+      boxShadow: '0 1px 4px rgba(0,0,0,.04)'
+    }
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 700,
+      fontSize: '15px',
+      color: '#0f172a',
+      marginBottom: '20px',
+      paddingBottom: '12px',
+      borderBottom: '1px solid #f1f5f9'
+    }
+  }, title), children);
+  const [igAccounts] = React.useState([{
+    handle: '@tanuj.creates',
+    followers: '12.4K'
+  }]);
+  const [fbAccounts] = React.useState([]);
+  const [liPersonal] = React.useState([{
+    handle: 'Tanuj Prajapati',
+    followers: '1.2K followers'
+  }]);
+  const [liCompany] = React.useState([{
+    handle: 'BixJet Official',
+    followers: '340 followers'
+  }]);
+  const [twAccounts] = React.useState([]);
+  const AccountCard = ({
+    icon,
+    handle,
+    followers
+  }) => /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '12px',
+      padding: '12px 14px',
+      border: '1px solid #e2e8f0',
+      borderRadius: '12px',
+      background: '#fff',
+      marginBottom: '8px'
+    }
+  }, /*#__PURE__*/React.createElement("img", {
+    src: icon,
+    alt: "",
+    width: "22",
+    height: "22"
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '13px',
+      fontWeight: 600,
+      color: '#0f172a'
+    }
+  }, handle), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '11px',
+      color: '#94a3b8'
+    }
+  }, followers)), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: '11px',
+      fontWeight: 700,
+      padding: '3px 10px',
+      borderRadius: '999px',
+      background: '#dcfce7',
+      color: '#16a34a',
+      marginRight: '8px'
+    }
+  }, "Connected"), /*#__PURE__*/React.createElement("button", {
+    style: {
+      fontSize: '12px',
+      color: '#dc2626',
+      border: '1px solid #fecaca',
+      background: '#fef2f2',
+      borderRadius: '7px',
+      padding: '4px 10px',
+      cursor: 'pointer',
+      whiteSpace: 'nowrap'
+    }
+  }, "Disconnect"));
+  const EmptyCard = ({
+    icon,
+    label
+  }) => /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '12px',
+      padding: '14px',
+      border: '2px dashed #e2e8f0',
+      borderRadius: '12px',
+      background: '#fafafa',
+      marginBottom: '8px'
+    }
+  }, /*#__PURE__*/React.createElement("img", {
+    src: icon,
+    alt: "",
+    width: "22",
+    height: "22",
+    style: {
+      opacity: .45
+    }
+  }), /*#__PURE__*/React.createElement("p", {
+    style: {
+      flex: 1,
+      fontSize: '13px',
+      color: '#94a3b8'
+    }
+  }, "No ", label, " account connected"), /*#__PURE__*/React.createElement("button", {
+    style: {
+      fontSize: '13px',
+      fontWeight: 600,
+      color: '#2563eb',
+      border: '1.5px solid #2563eb',
+      background: '#eff6ff',
+      borderRadius: '8px',
+      padding: '6px 14px',
+      cursor: 'pointer'
+    }
+  }, "Connect"));
+  const AddBtn = ({
+    label
+  }) => /*#__PURE__*/React.createElement("button", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '5px',
+      fontSize: '12px',
+      fontWeight: 600,
+      color: '#2563eb',
+      background: 'none',
+      border: 'none',
+      cursor: 'pointer',
+      padding: '4px 0',
+      marginTop: '2px'
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    width: "13",
+    height: "13",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "#2563eb",
+    strokeWidth: "2.5",
+    strokeLinecap: "round"
+  }, /*#__PURE__*/React.createElement("line", {
+    x1: "12",
+    y1: "5",
+    x2: "12",
+    y2: "19"
+  }), /*#__PURE__*/React.createElement("line", {
+    x1: "5",
+    y1: "12",
+    x2: "19",
+    y2: "12"
+  })), label);
+  const SubLabel = ({
+    text
+  }) => /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 700,
+      color: '#64748b',
+      letterSpacing: '.05em',
+      textTransform: 'uppercase',
+      marginBottom: '8px',
+      marginTop: '4px'
+    }
+  }, text);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "fade-up",
+    style: {
+      maxWidth: '100%'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "page-head",
+    style: {
+      marginBottom: '24px'
+    }
+  }, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 800,
+      fontSize: '26px',
+      marginBottom: '4px'
+    }
+  }, "Settings"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '13px',
+      color: '#64748b'
+    }
+  }, "Changes are saved automatically.")), /*#__PURE__*/React.createElement(SectionCard, {
+    title: "Brand Profile"
+  }, /*#__PURE__*/React.createElement(FieldBlock, {
+    label: "Brand name",
+    helper: "Used to sign off posts and maintain consistent identity."
+  }, /*#__PURE__*/React.createElement("input", {
+    className: "input-field",
+    value: settings.brandName || '',
+    onChange: e => upd('brandName', e.target.value),
+    placeholder: "e.g. BixJet, Tanuj Creates"
+  })), /*#__PURE__*/React.createElement(FieldBlock, {
+    label: "Audience",
+    helper: "Helps the AI tailor tone and vocabulary to the right reader."
+  }, /*#__PURE__*/React.createElement("input", {
+    className: "input-field",
+    value: settings.audience || '',
+    onChange: e => upd('audience', e.target.value),
+    placeholder: "e.g. SaaS founders, marketers aged 25\u201340"
+  })), /*#__PURE__*/React.createElement(FieldBlock, {
+    label: "Default CTA",
+    helper: "Added as a closing line suggestion when generating captions."
+  }, /*#__PURE__*/React.createElement("input", {
+    className: "input-field",
+    value: settings.defaultCTA || '',
+    onChange: e => upd('defaultCTA', e.target.value),
+    placeholder: "e.g. DM me to learn more \xB7 Link in bio"
+  })), /*#__PURE__*/React.createElement(FieldBlock, {
+    label: "Brand voice",
+    helper: "The AI uses these sentences as a style reference when writing captions."
+  }, /*#__PURE__*/React.createElement("textarea", {
+    className: "input-field",
+    value: settings.brandVoice || '',
+    onChange: e => upd('brandVoice', e.target.value),
+    rows: 4,
+    placeholder: "Add a few example sentences that sound like your brand \u2014 the AI uses these as a style reference when writing captions.",
+    style: {
+      resize: 'vertical',
+      lineHeight: 1.6
+    }
+  }))), /*#__PURE__*/React.createElement(SectionCard, {
+    title: "Connected Accounts"
+  }, /*#__PURE__*/React.createElement(SubLabel, { text: "Instagram" }),
+  igAccounts.length > 0 ? igAccounts.map((a, i) => /*#__PURE__*/React.createElement(AccountCard, {
+    key: i, icon: "https://cdn.simpleicons.org/instagram/e1306c", handle: a.handle, followers: a.followers
+  })) : /*#__PURE__*/React.createElement(EmptyCard, { icon: "https://cdn.simpleicons.org/instagram/e1306c", label: "Instagram" }),
+  /*#__PURE__*/React.createElement(AddBtn, { label: "Add Instagram account" }),
+  /*#__PURE__*/React.createElement("div", { style: { marginTop: '18px' } }),
+  /*#__PURE__*/React.createElement(SubLabel, { text: "LinkedIn" }),
+  liPersonal.map((a, i) => /*#__PURE__*/React.createElement(AccountCard, {
+    key: i, icon: "https://cdn.simpleicons.org/linkedin/0077b5", handle: a.handle, followers: a.followers
+  })),
+  liCompany.map((a, i) => /*#__PURE__*/React.createElement(AccountCard, {
+    key: i, icon: "https://cdn.simpleicons.org/linkedin/0077b5", handle: a.handle, followers: a.followers
+  })),
+  /*#__PURE__*/React.createElement(AddBtn, { label: "Add LinkedIn account" }),
+  /*#__PURE__*/React.createElement("div", { style: { marginTop: '18px' } }),
+  /*#__PURE__*/React.createElement(SubLabel, { text: "Twitter / X" }),
+  twAccounts.length > 0 ? twAccounts.map((a, i) => /*#__PURE__*/React.createElement(AccountCard, {
+    key: i, icon: "https://cdn.simpleicons.org/x/000000", handle: a.handle, followers: a.followers
+  })) : /*#__PURE__*/React.createElement(EmptyCard, { icon: "https://cdn.simpleicons.org/x/000000", label: "Twitter/X" }),
+  /*#__PURE__*/React.createElement("div", { style: { marginTop: '18px' } }),
+  /*#__PURE__*/React.createElement(SubLabel, { text: "Facebook" }),
+  fbAccounts.length > 0 ? fbAccounts.map((a, i) => /*#__PURE__*/React.createElement(AccountCard, {
+    key: i, icon: "https://cdn.simpleicons.org/facebook/1877f2", handle: a.handle, followers: a.followers
+  })) : /*#__PURE__*/React.createElement(EmptyCard, { icon: "https://cdn.simpleicons.org/facebook/1877f2", label: "Facebook" })), /*#__PURE__*/React.createElement("div", {
+    style: { padding: '8px 0 40px' }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: function() { if(window.confirm('Are you sure you want to log out?')) { window.__bixjet_logout && window.__bixjet_logout(); } },
+    style: { display: 'inline-flex', alignItems: 'center', gap: '7px', fontSize: '13px', fontWeight: 600, color: '#dc2626', background: 'none', border: '1.5px solid #fecaca', borderRadius: '10px', padding: '10px 20px', cursor: 'pointer' }
+  }, /*#__PURE__*/React.createElement(Icon, { name: "logout", size: 15, stroke: "#dc2626" }), "Log out")));
+};
+
+const Dashboard = ({
+  user,
+  onLogout
+}) => {
+  const [open, setOpen] = useState(true);
+  const [activeNav, setActiveNav] = useState('dashboard');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState({
+    headline: 'Launch smarter campaigns',
+    caption: 'A clean, professional post preview appears here with supporting copy and selected platform styling.',
+    hashtags: ['socialmedia', 'growth', 'design', 'content'],
+    imagePrompt: 'clean launch banner with brand visuals and modern layout'
+  });
+  const [history, setHistory] = useState([]);
+  const [dashboardPlatform, setDashboardPlatform] = useState('all');
+  const [dashboardRange, setDashboardRange] = useState('7 Days');
+  const [uploadedAssets, setUploadedAssets] = useState([]);
+  const [currentStep, setCurrentStep] = useState(1);
+  const [settings, setSettings] = useState({
+    brandName: 'BixJet Studio',
+    defaultCTA: 'Follow for more insights',
+    audience: 'Founders, creators, marketers',
+    defaultTone: 'professional',
+    defaultPlatform: 'instagram',
+    compactMode: false
+  });
+  const [form, setForm] = useState({
+    topic: '',
+    platform: 'instagram',
+    tone: 'professional',
+    postType: 'static',
+    publishPlatform: 'instagram',
+    publishAccount: 'ig1',
+    uploadedFile: null,
+    scheduleMode: 'now',
+    scheduleDate: '',
+    scheduleTime: ''
+  });
+  const generate = async () => {
+    if (!form.topic.trim()) {
+      setError('Please describe what you want to post about.');
+      return;
+    }
+    setError('');
+    setLoading(true);
+    const pLabel = PLATFORMS.find(p => p.id === form.platform)?.label || form.platform;
+    const typeLabel = POST_TYPES.find(t => t.id === form.postType)?.label || 'Static Image';
+    const prompt = `You are a social media expert. Brand: ${settings.brandName}. Audience: ${settings.audience}. CTA: ${settings.defaultCTA}. Create a ${form.tone} ${pLabel} ${typeLabel} post about: "${form.topic}". Return ONLY valid JSON with keys: caption, hashtags, imagePrompt, headline. caption: 1-3 short sentences with no hashtags. hashtags: array of 5-10 tags without #. imagePrompt: 8-12 word visual direction. headline: short 3-6 word post title.`;
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'x-api-key': 'YOUR_API_KEY_HERE',
+          'anthropic-version': '2023-06-01',
+          'content-type': 'application/json',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-opus-4-5',
+          max_tokens: 600,
+          messages: [{
+            role: 'user',
+            content: prompt
+          }]
+        })
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        throw new Error(d?.error?.message || `API error ${res.status}`);
+      }
+      const data = await res.json();
+      const raw = data.content?.[0]?.text?.trim() || '';
+      const jsonStr = raw.replace(/^```[a-z]*\n?/i, '').replace(/\n?```$/, '').trim();
+      const parsed = JSON.parse(jsonStr);
+      setResult(parsed);
+      setHistory(prev => [{
+        platform: form.publishPlatform,
+        tone: form.tone,
+        topic: form.topic,
+        postType: form.postType,
+        scheduleMode: form.scheduleMode,
+        publishAt: form.scheduleMode === 'schedule' ? `${form.scheduleDate || 'Date'} ${form.scheduleTime || 'Time'}` : 'Now',
+        result: parsed
+      }, ...prev].slice(0, 20));
+      setCurrentStep(2);
+    } catch (err) {
+      setError(err.message || 'Something went wrong. Check your API key.');
+    } finally {
+      setLoading(false);
+    }
+  };
+  const downloadCard = async () => {
+    const el = document.getElementById('post-card-export');
+    if (!el || !window.html2canvas) return;
+    const canvas = await window.html2canvas(el, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: null
+    });
+    const a = document.createElement('a');
+    a.download = `bixjet-preview-${Date.now()}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  };
+  const publishAction = () => {
+    const postEntry = {
+      platform: form.publishPlatform,
+      tone: form.tone,
+      topic: form.topic,
+      postType: form.postType,
+      scheduleMode: form.scheduleMode,
+      publishAt: form.scheduleMode === 'schedule' ? `${form.scheduleDate || 'Date'} ${form.scheduleTime || 'Time'}` : 'Now',
+      result
+    };
+    setHistory(prev => [postEntry, ...prev].slice(0, 20));
+    alert(form.scheduleMode === 'schedule' ? 'Post scheduled successfully.' : 'Post queued for publishing.');
+    setActiveNav('dashboard');
+  };
+  const pageTitles = {
+    dashboard: 'Social Dashboard',
+    generate: 'Generate Post',
+    posts: 'Posts',
+    upload: 'Upload Assets',
+    settings: 'Settings'
+  };
+  const pageDesc = {
+    dashboard: 'Track content performance and publishing workflow',
+    generate: 'Create, preview, and publish social media posts',
+    posts: 'All your content across every platform in one place',
+    upload: 'Manage brand media and post assets',
+    settings: 'Control defaults and brand preferences'
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      minHeight: '100dvh',
+      background: '#f8fafc'
+    }
+  }, /*#__PURE__*/React.createElement("aside", {
+    className: `sidebar ${open ? 'open' : 'closed'}`
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sidebar-logo-wrap",
+    onClick: () => setOpen(!open),
+    title: open ? 'Collapse sidebar' : 'Expand sidebar'
+  }, /*#__PURE__*/React.createElement(Logo, {
+    size: open ? 30 : 28
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "sidebar-logo-text",
+    style: {
+      fontFamily: 'Sora,sans-serif',
+      fontWeight: 700,
+      fontSize: '17px',
+      color: '#0f172a',
+      marginLeft: '8px'
+    }
+  }, "Bix", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: '#2563eb'
+    }
+  }, "Jet")), open && /*#__PURE__*/React.createElement("span", {
+    style: {
+      marginLeft: 'auto',
+      color: '#94a3b8',
+      display: 'inline-flex'
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "chevronLeft",
+    size: 14
+  }))), /*#__PURE__*/React.createElement("nav", {
+    style: {
+      flex: 1,
+      padding: '10px 6px',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '2px'
+    }
+  }, NAV_ITEMS.map(item => /*#__PURE__*/React.createElement("button", {
+    key: item.id,
+    className: `nav-item${activeNav === item.id ? ' active' : ''}`,
+    onClick: () => setActiveNav(item.id),
+    title: !open ? item.label : ''
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      flexShrink: 0,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: '20px'
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: item.icon,
+    size: 18
+  })), /*#__PURE__*/React.createElement("span", {
+    className: "nav-label"
+  }, item.label)))), /*#__PURE__*/React.createElement("div", {
+    className: "sidebar-footer",
+    style: {
+      borderTop: '1px solid #f1f5f9'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "user-info",
+    style: {
+      alignItems: 'center',
+      gap: '9px',
+      marginBottom: '9px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: '32px',
+      height: '32px',
+      borderRadius: '50%',
+      background: 'linear-gradient(135deg,#2563eb,#7c3aed)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontSize: '11px',
+      fontWeight: 700,
+      color: '#fff',
+      flexShrink: 0
+    }
+  }, user.avatar), /*#__PURE__*/React.createElement("div", {
+    style: {
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 600,
+      color: '#0f172a',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis'
+    }
+  }, user.name), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: '11px',
+      color: '#64748b'
+    }
+  }, "Starter plan"))), /*#__PURE__*/React.createElement("button", {
+    className: "btn-ghost footer-btn",
+    style: {
+      fontSize: '12px',
+      padding: '6px 8px',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '5px'
+    },
+    onClick: onLogout
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "logout",
+    size: 13
+  }), open && 'Sign Out'))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      display: 'flex',
+      flexDirection: 'column',
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("header", {
+    style: { background: 'rgba(255,255,255,.92)', backdropFilter: 'blur(12px)', borderBottom: '1px solid #e2e8f0', padding: '0 24px', position: 'sticky', top: 0, zIndex: 50 }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '62px', gap: '14px' }
+  }, /*#__PURE__*/React.createElement("div", null,
+    /*#__PURE__*/React.createElement("h1", {
+      style: { fontFamily: 'Sora,sans-serif', fontWeight: 800, fontSize: '15px', color: '#0f172a', lineHeight: 1.2, margin: 0 }
+    }, "Welcome back, " + ((user.name || 'there').split(' ')[0]) + " 👋"),
+    /*#__PURE__*/React.createElement("p", {
+      style: { fontSize: '12px', color: '#94a3b8', marginTop: '2px' }
+    }, "Here’s what’s happening with your content today.")
+  ), /*#__PURE__*/React.createElement("div", {
+    style: { display: 'flex', alignItems: 'center', gap: '10px' }
+  }, /*#__PURE__*/React.createElement("div", { style: { position: 'relative' } },
+    /*#__PURE__*/React.createElement("button", {
+      style: { width: '36px', height: '36px', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }
+    }, /*#__PURE__*/React.createElement("svg", { width: "17", height: "17", viewBox: "0 0 24 24", fill: "none", stroke: "#64748b", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" },
+      /*#__PURE__*/React.createElement("path", { d: "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" }),
+      /*#__PURE__*/React.createElement("path", { d: "M13.73 21a2 2 0 0 1-3.46 0" })
+    )),
+    /*#__PURE__*/React.createElement("span", {
+      style: { position: 'absolute', top: '7px', right: '7px', width: '7px', height: '7px', borderRadius: '50%', background: '#ef4444', border: '1.5px solid #fff' }
+    })
+  ), /*#__PURE__*/React.createElement("div", {
+    style: { width: '34px', height: '34px', borderRadius: '50%', background: 'linear-gradient(135deg,#2563eb,#7c3aed)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 700, color: '#fff', cursor: 'pointer', flexShrink: 0 }
+  }, user.avatar || 'U')))), /*#__PURE__*/React.createElement("main", {
+    style: {
+      flex: 1,
+      padding: '20px 16px 40px',
+      width: '100%',
+      boxSizing: 'border-box',
+      overflowX: 'hidden'
+    }
+  
+}, activeNav === 'dashboard' && /*#__PURE__*/React.createElement(SocialDashboardPage, {
+    history: history,
+    dashboardPlatform: dashboardPlatform,
+    setDashboardPlatform: setDashboardPlatform,
+    dashboardRange: dashboardRange,
+    setDashboardRange: setDashboardRange
+  }), activeNav === 'generate' && /*#__PURE__*/React.createElement(GeneratePostPage, {
+    form: form,
+    setForm: setForm,
+    loading: loading,
+    result: result,
+    error: error,
+    generate: generate,
+    nextStep: publishAction,
+    currentStep: currentStep,
+    setCurrentStep: setCurrentStep,
+    downloadCard: downloadCard,
+    onNewImage: () => setResult(prev => ({
+      ...prev,
+      imagePrompt: 'Regenerated visual — ' + form.platform + ' style ' + form.postType
+    })),
+    onNewCaption: generate
+  }), activeNav === 'posts' && /*#__PURE__*/React.createElement(PostsPage, {
+    history: history,
+    setActiveNav: setActiveNav
+  }), activeNav === 'upload' && /*#__PURE__*/React.createElement(UploadPage, {
+    uploadedAssets: uploadedAssets,
+    setUploadedAssets: setUploadedAssets
+  }), activeNav === 'settings' && /*#__PURE__*/React.createElement(SettingsPage, {
+    settings: settings,
+    setSettings: setSettings
+  }))));
+};
+const App = () => {
+  const [user, setUser] = useState(null);
+  const onLogout = React.useCallback(function() { setUser(null); }, []);
+  React.useEffect(function() { window.__bixjet_logout = onLogout; }, [onLogout]);
+  return user ? /*#__PURE__*/React.createElement(Dashboard, {
+    user: user,
+    onLogout: onLogout
+  }) : /*#__PURE__*/React.createElement(LoginPage, {
+    onLogin: setUser
+  });
+};
+try {
+  ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(App, null));
+} catch (e) {
+  document.getElementById('root').innerHTML = '<div style="padding:40px;font-family:Inter,sans-serif;color:#dc2626">App failed: ' + e.message + '</div>';
+}
+
+
+
+
+
+</script>
+</body>
+</html>
